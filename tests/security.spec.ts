@@ -38,6 +38,6 @@ test('security.txt is there when an address is known, and absent when not', asyn
 });
 
 test('the server does only two things: serve files and take the form', async ({ request }) => {
-  for (const path of ['/_image?href=/social/weld.png&w=4000&h=4000&f=avif', '/_server-islands/x', '/_actions/x', '/.env', '/..%2f..%2fserver/retention.json'])
+  for (const path of ['/_image?href=/social/home.jpg&w=4000&h=4000&f=avif', '/_server-islands/x', '/_actions/x', '/.env', '/..%2f..%2fserver/retention.json'])
     expect([400, 403, 404], path).toContain((await request.get(fixtures.url + path)).status());
 });

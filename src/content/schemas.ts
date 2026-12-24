@@ -1,4 +1,5 @@
 import { z } from 'astro/zod';
+import { photoNames } from '../data/photos.ts';
 import { checkClaims } from '../lib/claims.ts';
 
 /** A missing fact, written in visible square brackets: "[Price from]". */
@@ -18,14 +19,16 @@ export const capabilities = ['dpp', 'digital-twin', 'blockchain', 'ai', 'securit
 const offerBase = {
   slug,
   name: text,
-  /** Shorter wording for the homepage bands. Falls back to name. */
+  /** Shorter wording for menus. Also stands in while the name is a [missing fact]. */
   shortName: text.optional(),
   capabilities: z.array(z.enum(capabilities)).min(1),
   summary: text.max(140, 'Keep the summary to 140 characters'),
   doesNot: z.array(text).min(1, 'Say at least one thing the offer does not do'),
+  /** A photograph from src/data/photos.ts. */
+  photo: z.enum(photoNames).optional(),
   /** Link to a certificate or report. Needed before the words "certified" or "compliant with". */
   evidence: webAddress.optional(),
-  /** Position within its band, lowest first. */
+  /** Position in lists of its type, lowest first. */
   order: z.number().int().default(100),
   reviewedOn: dateOrSlot,
   reviewedBy: text,
@@ -42,8 +45,8 @@ const product = z.strictObject({
   readiness: z.enum(['available', 'planned']).default('available'),
   does: z.array(text).min(1, 'Say at least one thing the product does'),
   interfaces: text.optional(),
-  /** Address of a sample a visitor can open, such as "/#sample-passport". */
-  sample: z.string().startsWith('/').optional(),
+  /** The working example shown on the product page. */
+  demo: z.enum(['passport', 'twin']).optional(),
   priceFrom: text.optional(),
   hosting: text.optional(),
   version: text.optional(),

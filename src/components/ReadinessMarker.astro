@@ -31,4 +31,10 @@ const { offer, locale } = Astro.props;
   .planned {
     border: var(--rule) dashed currentColor;
   }
+  /* High contrast removes the fill, so the block gets an outline. */
+  @media (forced-colors: active) {
+    .block:not(.planned) {
+      border: var(--rule) solid currentColor;
+    }
+  }
 </style>

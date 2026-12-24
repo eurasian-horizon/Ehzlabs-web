@@ -1,6 +1,8 @@
 ---
 import type { ComponentProps } from 'astro/types';
+import type { PhotoName } from '../data/photos.ts';
 import EnquiryForm from './EnquiryForm.astro';
+import Photo from './Photo.astro';
 
 /** A heading and introduction beside the enquiry form. */
 interface Props extends Omit<ComponentProps<typeof EnquiryForm>, 'labelledby'> {
@@ -8,14 +10,16 @@ interface Props extends Omit<ComponentProps<typeof EnquiryForm>, 'labelledby'> {
   intro: string;
   /** Use haze after a white section, so the two do not run together. */
   tone?: 'white' | 'haze';
+  photo?: PhotoName;
 }
-const { heading, intro, tone = 'white', ...form } = Astro.props;
+const { heading, intro, tone = 'white', photo, ...form } = Astro.props;
 ---
 
 <section id="contact" class={`section wrap tone-${tone}`} aria-labelledby="contact-heading">
   <div>
     <h2 id="contact-heading">{heading}</h2>
     <p>{intro}</p>
+    {photo && <div class="picture"><Photo name={photo} sizes="(min-width: 60em) 50vw, 100vw" /></div>}
   </div>
   <EnquiryForm {...form} labelledby="contact-heading" />
 </section>
@@ -28,7 +32,13 @@ const { heading, intro, tone = 'white', ...form } = Astro.props;
   }
   h2 {
     max-width: 11em;
-    margin-bottom: 1.5rem;
+    margin-bottom: 1.1rem;
+  }
+  .picture {
+    margin-top: 2rem;
+  }
+  .picture :global(.photo) {
+    aspect-ratio: 16 / 9;
   }
   @media (min-width: 60em) {
     .section {

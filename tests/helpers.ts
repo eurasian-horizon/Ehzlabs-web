@@ -13,7 +13,7 @@ export const overflow = (page: Page) =>
     const width = document.documentElement.clientWidth;
     // Only what people can see: a part past the right edge is a real layout break.
     const wide = [...document.querySelectorAll('body *')]
-      .filter((el) => !el.closest('.visually-hidden, thead, dialog:not([open])'))
+      .filter((el) => !el.closest('.visually-hidden, thead, dialog:not([open]), details:not([open]) .panel'))
       .filter((el) => el.getBoundingClientRect().right > width + 1)
       .map((el) => `${el.tagName}.${el.className}`);
     return { scroll: document.documentElement.scrollWidth - width, wide };
@@ -25,7 +25,7 @@ export const tabKey = process.env['BROWSER'] === 'webkit' && process.platform ==
 /** Presses Tab to the end of the page. Every stop must be on screen with a visible outline. */
 export async function tabThrough(page: Page): Promise<string[]> {
   const stops: string[] = [];
-  for (let i = 0; i < 80; i++) {
+  for (let i = 0; i < 90; i++) {
     await page.keyboard.press(tabKey);
     const stop = await page.evaluate(async () => {
       // The browser scrolls a newly focused field into view on the next frames.

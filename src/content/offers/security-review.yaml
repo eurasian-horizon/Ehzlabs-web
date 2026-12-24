@@ -1,18 +1,30 @@
-# Sample offer from the mockup. Replace with the real service.
+# Draft. Confirm every line, then fill in the [missing facts].
 slug: security-review
 name: Security review
-shortName: Security
+shortName: Security review
 type: service
 capabilities: [security]
 summary: We test your systems and help you fix what we find.
-doesNot: ["[What this service does not do]"]
+photo: control-room
+steps:
+  frame:
+    text: Agree which systems are in scope, who may be affected and when testing is allowed.
+    deliverable: a signed scope and test plan
+  prove:
+    text: Test the agreed systems by hand and with tools, and report serious problems at once.
+    deliverable: findings with the steps to repeat them
+  build:
+    text: Fix the problems with your engineers, most serious first.
+    deliverable: tested fixes
+  handOver:
+    text: Test again and record what is fixed, what remains and why.
+    deliverable: a final report
+doesNot:
+  - Test anything outside the agreed scope
+  - Prove that a system has no weaknesses
+  - Issue certificates
+length: "[weeks]"
+team: "[roles]"
 order: 2
 reviewedOn: "[Date]"
 reviewedBy: "[Reviewer]"
-length: "[weeks]"
-team: "[roles]"
-steps:
-  frame: { text: "[What happens in this step]", deliverable: "[What the client keeps]" }
-  prove: { text: "[What happens in this step]", deliverable: "[What the client keeps]" }
-  build: { text: "[What happens in this step]", deliverable: "[What the client keeps]" }
-  handOver: { text: "[What happens in this step]", deliverable: "[What the client keeps]" }

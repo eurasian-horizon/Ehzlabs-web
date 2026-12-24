@@ -1,4 +1,4 @@
-# Sample project from the mockup. Replace with the real project.
+# Draft. Confirm every line, then fill in the [missing facts].
 slug: minimal-data
 offer: privacy-preserving-analytics
 question: How little data does useful analytics need?
@@ -12,5 +12,5 @@ grantNumber: "[grant no.]"
 outputs:
   - { date: "[Date]", title: "[Dataset]" }
 order: 3
-method: "[Two or three plain sentences: the problem, the method, and what would count as a useful answer.]"
+method: Analytics often collects more personal data than the result needs. We are looking at how far the data can be reduced before the result changes. A useful answer would state the least data that still supports the same decision.
 didNotWork: ["[What did not work, or what is still open]"]

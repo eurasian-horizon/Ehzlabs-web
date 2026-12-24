@@ -1,7 +1,7 @@
-400% /: 35 stops, not visible: none, page width 320 of 320
-400% /products/product-passports: 46 stops, not visible: none, page width 320 of 320
-400% /portfolio: 68 stops, not visible: none, page width 320 of 320
-400% /contact: 32 stops, not visible: none, page width 320 of 320
+400% /: 43 stops, not visible: none, page width 320 of 320
+400% /products/product-passports: 64 stops, not visible: none, page width 320 of 320
+400% /portfolio: 80 stops, not visible: none, page width 320 of 320
+400% /contact: 46 stops, not visible: none, page width 320 of 320
 reduced motion /: 0 moving elements
 reduced motion /portfolio: 0 moving elements
 reduced motion /products/product-passports: 0 moving elements

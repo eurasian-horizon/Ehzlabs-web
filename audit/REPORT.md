@@ -1,49 +1,51 @@
 # Audit report
 
-24 December 2026. Result: **the code is ready, the content is not.** 66 facts are missing on public pages, so the site is a no-go. See LAUNCH.md.
+24 December 2026. Result: **the code is ready, the content is not.** 111 gaps are still marked (some facts are counted more than once), so the site is a no-go. See LAUNCH.md.
 
 The site was reviewed by two separate AI reviewers who had not built it: one attacked it, one read it as a sceptical buyer. Their findings were then checked and fixed. This is not an outside audit, and the site does not claim one.
 
-A second review the same day, by Codex, gave 28 more findings. They are listed under "Second review". The figures below were measured after those fixes, except where a row names an earlier run.
+A second review the same day, by Codex, gave 28 more findings. They are listed under "Second review".
+
+The site was then redesigned the same day (see "Redesign"). The figures below were measured on the redesigned site, except where a row says "first version". The redesign itself has had no second reviewer.
 
 ## Checks
 
 | Check | Target | Measured | Status | Evidence |
 | --- | --- | --- | --- | --- |
 | Type check | 0 errors | 0 errors, 0 warnings | Pass | `types.txt` |
-| Content rules and form code | All tests | 37 of 37 | Pass | `rules.txt` |
-| Built files: links, headings, titles, structured data | All tests | 39 of 39 | Pass | `built-pages.txt` |
-| Browser tests in Chrome | All tests | 139 of 139 | Pass | `pages-chrome.txt` |
-| Browser tests in Firefox | All tests | 130 passed, 9 skipped (Chrome-only tests) | Pass | `pages-firefox.txt` |
-| Browser tests in WebKit, the engine behind Safari | All tests | 130 passed, 9 skipped (Chrome-only tests) | Pass | `pages-webkit.txt` |
-| Largest paint (LCP), lab, slow phone | 2.5 s or less | 0.58 to 0.66 s on five pages | Pass | `pages-chrome.txt` |
-| Layout shift (CLS), lab | 0.1 or less | 0.000. It was 0.095 on the passport page before the fallback font was fixed | Pass | `pages-chrome.txt` |
+| Content rules and form code | All tests | 43 of 43 | Pass | `rules.txt` |
+| Built files: links, headings, titles, structured data | All tests | 47 of 47 | Pass | `built-pages.txt` |
+| Browser tests in Chrome | All tests | 150 of 150 | Pass | `pages-chrome.txt` |
+| Browser tests in Firefox | All tests | 140 passed, 10 skipped (Chrome-only tests) | Pass | `pages-firefox.txt` |
+| Browser tests in WebKit, the engine behind Safari | All tests | 140 passed, 10 skipped (Chrome-only tests) | Pass | `pages-webkit.txt` |
+| Largest paint (LCP), lab, slow phone | 2.5 s or less | 0.63 to 1.05 s on six pages. Highest in any run today: 1.67 s | Pass | `pages-chrome.txt` |
+| Layout shift (CLS), lab | 0.1 or less | 0.001 at most | Pass | `pages-chrome.txt` |
 | Answer to a tap, lab, slow phone | 200 ms or less | 56 ms, slowest of four actions | Pass | `pages-chrome.txt` |
 | LCP, INP and CLS in the field, 75th percentile | 2.5 s, 200 ms, 0.1 | Needs real visitors | **Not run** | |
-| JavaScript per page | Under 100 KB compressed | 439 bytes before compression, on the homepage | Pass | `pages-chrome.txt` |
-| Homepage weight | Under 500 KB | 71 KB before compression, with the QR code and the form switched on | Pass | `pages-chrome.txt` |
+| JavaScript per page | Under 100 KB compressed | 3.4 KB before compression, on the homepage | Pass | `pages-chrome.txt` |
+| Homepage weight | Under 500 KB | 226 KB with photos, QR code and form | Pass | `pages-chrome.txt` |
 | Accessibility scan (axe), every page type, 1440 and 390 | No violations | None | Pass | `pages-chrome.txt` |
 | Keyboard, by script | Every stop visible and outlined | Pass in three browsers | Pass | `pages-*.txt` |
-| 400% zoom, imitated, pictures checked by eye | Nothing hidden, no sideways scroll | 181 stops on four pages, none hidden | Pass | `zoom-and-motion.txt`, `pictures/zoom-400.png` |
+| 400% zoom, imitated, pictures checked by eye | Nothing hidden, no sideways scroll | 233 stops on four pages, none hidden | Pass | `zoom-and-motion.txt`, `pictures/zoom-400.png` |
 | Reduced motion, imitated | No movement | None on four pages | Pass | `zoom-and-motion.txt` |
-| High contrast, imitated, pictures checked by eye | Every state visible | The chosen portfolio filter was invisible. Fixed and tested | Pass | `pictures/high-contrast-*.png` |
+| High contrast, imitated, pictures checked by eye | Every state visible | The pump chart's numbers were almost invisible and its two lines looked alike in the key. Fixed and tested | Pass | `pictures/high-contrast-*.png` |
 | Keyboard and zoom by a person | WCAG 2.2 AA | | **Not run** | |
 | Screen reader | WCAG 2.2 AA | | **Not run** | |
-| Security headers on pages, files, errors and the form | As in the brief | All present, no `unsafe-inline` | Pass | `pages-chrome.txt`, `server.txt` |
-| HTTPS only, HSTS | http leads to https | Pass with a local certificate. Not yet on a real domain | Pass, local | `server.txt` |
+| Security headers on pages, files, errors and the form | As in the brief | All present, no `unsafe-inline` | Pass | `pages-chrome.txt`. `server.txt` is from the first version |
+| HTTPS only, HSTS | http leads to https | Pass with a local certificate, first version. Not yet on a real domain | Pass, local | `server.txt` |
 | Dependency audit | No high or critical | 0 findings. It was 6 (2 high) | Pass | `dependencies.txt`, `dependencies-before.txt` |
-| Package signatures | All verified | 328 of 328 | Pass | `dependencies.txt` |
+| Package signatures | All verified | 329 of 329 | Pass | `dependencies.txt` |
 | Secrets in the code (gitleaks) | None | None | Pass | `secrets.txt` |
 | Lockfile committed | Yes | Yes, in the first commit | Pass | |
 | `/.well-known/security.txt` | Present | Written once the security address is known. Pass on the test site, absent on the real one | **Fail** | `pages-chrome.txt` |
 | Cookies and third-party requests | None | None on any page type | Pass | `pages-chrome.txt` |
-| Truth of claims | Every claim traced | Ten weakest reviewed below. Five need the owner | **Fail** | This file |
-| Missing facts on public pages | 0 | 66 | **Fail** | `missing-facts.txt` |
-| Links to other websites, age of regulation dates | All work, under 90 days | 3 of 3 links work, 8 of 8 dates checked today | Pass | `outside-links.txt` |
-| CI file | Valid | Valid. Every command passed on a clean copy on a Mac. Never run on GitHub | Pass, local | `ci-lint.txt` |
-| Containers: form, message limit, backup, roll back | All work | Pass. Roll back took 6 seconds, in the first review | Pass, local | `server.txt` |
+| Truth of claims | Every claim traced | Ten weakest of the first version are reviewed below. The new texts are drafts and need the owner | **Fail** | This file |
+| Missing facts | 0 | 111 marked gaps in the source and on pages, some counted twice. Only `/legal` and `/privacy` show them to visitors | **Fail** | `missing-facts.txt` |
+| Links to other websites, age of regulation dates | All work, under 90 days | 12 of 15 links work. Three photo pages (Rawpixel, StockSnap) refuse automated visits. 8 of 8 dates checked today | Pass, three links to open by hand | `outside-links.txt` |
+| CI file | Valid | Valid, first version. GitHub did not start the jobs because of the account's billing | Pass, local | `ci-lint.txt` |
+| Containers: form, message limit, backup, roll back | All work | Pass, first version. The container was not rebuilt after the redesign. Roll back took 6 seconds, in the first review | Pass, local | `server.txt` |
 | Message limit behind the real proxy | Two visitors have separate limits, and invented addresses change nothing | Pass | Pass, local | `proxy.txt` |
-| Encrypted backup and restore, with the commands in LAUNCH.md | Every day saved and readable again | Three of three days | Pass, local | `backup.txt` |
+| Encrypted backup and restore, with the commands in LAUNCH.md | Every day saved and readable again | Three of three days, first version | Pass, local | `backup.txt` |
 
 ### How to run the checks that were not run
 
@@ -102,6 +104,15 @@ By Codex, on code, security, design, wording and accessibility. It reported 29 f
 
 Found while checking those fixes: the new backup commands saved only the first day (fixed, with a test that runs them), and two packages were used without being listed in `package.json` (listed). The review also suggested a route to an identity service. The company lists none, so nothing was added.
 
+## Redesign
+
+The owner found the first version generic. Sixteen comparable companies were studied and the site was rebuilt around real industrial photographs, a working sample passport, a working pump model and a page of EU dates. DECISIONS.md lists the choices and where they depart from the brief.
+
+- **Looked at by eye:** the homepage at 390, 768, 1440 and 1920 pixels, menus, the pump model, twelve inner pages at 1440, 400% zoom, high contrast.
+- **New draft texts:** the four services, the twin product and the three research projects. No real build can go live until a named person has reviewed them.
+- **Photos:** nine, each with author, source and licence on `/legal`. Three carry CC BY-SA 4.0, the others CC0. None shows the company's own work, and no page says it does.
+- **Not repeated since the redesign:** container build, backup and restore, HTTPS on the local server.
+
 ## Threat model (STRIDE)
 
 Ranked by likelihood and impact, after the fixes.
@@ -121,6 +132,8 @@ Ranked by likelihood and impact, after the fixes.
 
 ## The ten weakest claims
 
+Reviewed on the first version. The redesign removed two of these wordings: "Products, ready now" (claim 1) and "Research you can check" (claim 8). "Available now" is still shown on both products.
+
 | # | Claim | Verdict | Result |
 | --- | --- | --- | --- |
 | 1 | "Available now", "Products, ready now" | **Owner must prove** | **Conflict:** no name, version, price or seller supports it. Kept, because removing it would empty the product band. The products page no longer says "buy today" |
@@ -139,6 +152,8 @@ Ranked by likelihood and impact, after the fixes.
 False statements about the website itself, all corrected: how long messages and network addresses are kept, where personal data is asked for, "your message was sent" after a hidden field was filled in, and two lines about accessibility tests.
 
 ## Ten-second test
+
+Done on the first version, not repeated on the redesign.
 
 Can a visitor tell what the page is, whether it can be bought now, and what to do next?
 

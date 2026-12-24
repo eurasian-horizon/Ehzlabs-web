@@ -1,0 +1,63 @@
+---
+import { samplePassport } from '../data/sample-passport.ts';
+import type { Locale } from '../i18n/locales.ts';
+import { demoId } from '../lib/demos.ts';
+import PassportRecord from './PassportRecord.astro';
+import PumpModel from './PumpModel.astro';
+
+/** A working example with its explanation. The slot takes notes and links under the text. */
+interface Props {
+  demo: keyof typeof demoId;
+  locale: Locale;
+  heading: string;
+  text: string;
+  tone?: 'white' | 'haze';
+}
+const { demo, locale, heading, text, tone = 'white' } = Astro.props;
+const id = demoId[demo];
+---
+
+<section id={id} class:list={['section wrap', `tone-${tone}`, demo]} aria-labelledby={`${id}-heading`}>
+  <div class="text">
+    <h2 id={`${id}-heading`}>{heading}</h2>
+    <p>{text}</p>
+    <slot />
+  </div>
+  {demo === 'passport' ? <PassportRecord fields={samplePassport} locale={locale} anchor={id} /> : <PumpModel locale={locale} />}
+</section>
+
+<style>
+  .section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem 5rem;
+  }
+  .text {
+    display: grid;
+    align-content: start;
+    gap: 1.1rem;
+  }
+  .text > :global(a) {
+    justify-self: start;
+    font-weight: var(--weight-medium);
+  }
+  /* Keep the changing fields in sight after a jump from the top of the page. */
+  @media (max-width: 34em) {
+    .passport {
+      gap: 1.25rem;
+      padding-top: 1.75rem;
+    }
+    .passport .text {
+      gap: 0.6rem;
+      font-size: var(--size-small);
+    }
+  }
+  @media (min-width: 60em) {
+    .section.passport {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    }
+    .section.passport .text {
+      align-content: center;
+    }
+  }
+</style>

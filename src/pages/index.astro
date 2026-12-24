@@ -1,17 +1,24 @@
 ---
+import Button from '../components/Button.astro';
+import DemoSection from '../components/DemoSection.astro';
 import EnquirySection from '../components/EnquirySection.astro';
-import Horizon from '../components/home/Horizon.astro';
-import Pieces from '../components/home/Pieces.astro';
-import ResearchTable from '../components/home/ResearchTable.astro';
-import SamplePassport from '../components/home/SamplePassport.astro';
-import Tasks from '../components/home/Tasks.astro';
-import { getCopy } from '../i18n/index.ts';
-import { defaultLocale } from '../i18n/locales.ts';
+import Deadlines from '../components/home/Deadlines.astro';
+import ResearchQuestions from '../components/home/ResearchQuestions.astro';
+import Services from '../components/home/Services.astro';
+import Tag from '../components/home/Tag.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { getCopy, localPath } from '../i18n/index.ts';
+import { defaultLocale as locale } from '../i18n/locales.ts';
 import Base from '../layouts/Base.astro';
+import { getOffer } from '../lib/content.ts';
+import { demoId } from '../lib/demos.ts';
+import { offerPath } from '../lib/rules.ts';
+import { known } from '../lib/slots.ts';
 import { site } from '../site.ts';
 
-const locale = defaultLocale;
 const { home } = getCopy(locale);
+// getOffer stops the build if one of these offers is renamed or removed.
+const [passports, twins] = await Promise.all([getOffer('product-passports'), getOffer('digital-twins')]);
 const organization = {
   '@type': 'Organization',
   name: site.name,
@@ -20,11 +27,26 @@ const organization = {
 };
 ---
 
-<Base title={home.title} description={home.description} locale={locale} tone="weld" structuredData={[organization]}>
-  <Horizon locale={locale} />
-  <Tasks locale={locale} />
-  <SamplePassport locale={locale} />
-  <Pieces locale={locale} />
-  <ResearchTable locale={locale} />
-  <EnquirySection locale={locale} heading={home.contactHeading} intro={home.contactIntro(site.responseTime)} />
+<Base title={home.title} description={home.description} locale={locale} structuredData={[organization]}>
+  <PageHeader title={home.headline} lead={home.intro} photo="duisburg" size="home" locale={locale}>
+    <Button href="#contact">{home.demo}</Button>
+    <Button class="quiet" href={`#${demoId.passport}`}>{home.openPassport}</Button>
+    <Tag slot="on-photo" locale={locale} />
+  </PageHeader>
+  <Deadlines locale={locale} />
+  <DemoSection demo="passport" heading={home.passportHeading} text={home.passportIntro} locale={locale}>
+    <p>{home.passportNote}</p>
+    <a href={localPath(locale, offerPath(passports))}>{home.explorePassports}</a>
+  </DemoSection>
+  <DemoSection demo="twin" heading={home.twinHeading} text={home.twinIntro} tone="haze" locale={locale}>
+    <a href={localPath(locale, offerPath(twins))}>{home.exploreTwins}</a>
+  </DemoSection>
+  <Services locale={locale} />
+  <ResearchQuestions locale={locale} />
+  <EnquirySection
+    locale={locale}
+    heading={home.contactHeading}
+    intro={home.contactIntro(known(site.responseTime))}
+    photo="border-line"
+  />
 </Base>

@@ -1,0 +1,70 @@
+---
+import { getCopy, localPath } from '../../i18n/index.ts';
+import type { Locale } from '../../i18n/locales.ts';
+import { getProjects } from '../../lib/content.ts';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const { home: t } = getCopy(locale);
+const projects = await getProjects();
+---
+
+{
+  projects.length > 0 && (
+    <section class="section wrap tone-night" aria-labelledby="research-heading">
+      <div class="text">
+        <h2 id="research-heading">{t.researchHeading}</h2>
+        <p>{t.researchIntro}</p>
+        <a href={localPath(locale, '/research')}>{t.researchLink}</a>
+      </div>
+      <ul>
+        {projects.map((project) => (
+          <li>
+            <a href={localPath(locale, `/research/${project.slug}`)}>{project.question}</a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+<style>
+  .section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem 5rem;
+  }
+  .text {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: 1.1rem;
+  }
+  .text a {
+    font-weight: var(--weight-medium);
+  }
+  li {
+    padding-block: 1.1rem;
+    border-top: var(--rule) solid var(--far);
+  }
+  li:last-child {
+    border-bottom: var(--rule) solid var(--far);
+  }
+  li a {
+    display: inline-block;
+    font-family: var(--font-head);
+    font-size: var(--size-row);
+    font-weight: var(--weight-medium);
+    line-height: 1.25;
+  }
+  li a:hover {
+    text-decoration-thickness: 2px;
+  }
+  @media (min-width: 60em) {
+    .section {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    }
+  }
+</style>

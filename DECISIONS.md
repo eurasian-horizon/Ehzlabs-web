@@ -1,6 +1,27 @@
 # Decisions
 
-Made on 24 December 2026. The first three sections cover the foundation and homepage (Prompt 1), the next three the remaining pages (Prompt 2), and the rest cover the review before launch and its follow-up.
+Made on 24 December 2026. The redesign below is the latest and wins wherever an older row disagrees. Rows about colour bands, header colours, Geologica, visible slots and the old homepage sections describe the first version.
+
+## Redesign
+
+The first design read as generated: flat colour bands, no pictures, a bare wordmark and brackets on every page. Sixteen comparable companies were studied: Circularise, Circulor, Minespider, Spherity, Narravero, Protokol, Kezzler, iPoint, Cognite, Akselos, Zama, Trail of Bits, Arianee, TrusTrace, aedifion and Carbonfact. They share real industrial photographs, the product on screen near the top, menus with depth, and EU deadlines as a main reason to buy. They also show customer logos and figures. This site has none to show, so it shows two working examples and sourced dates.
+
+| Decision | Reason | Alternative rejected |
+| --- | --- | --- |
+| Photographs of real places on the route between Europe and Asia: Logport in Duisburg, the tracks at Małaszewicze, containers in Antwerp | They fit the name and the work. The licences allow this use, and `/legal` credits each one | Stock photographs of handshakes, which the brief rules out; generated pictures |
+| Navy, white and one yellow band for the deadlines | The comparable sites use dark teal, purple or blue. Yellow now means "act on this" | A header colour for each offer type, as in the brief. Only the readiness markers still use it |
+| Sofia Sans and Sofia Sans Semi Condensed | Drawn for signs, and covers Latin, Cyrillic and Greek, for later languages | Geologica |
+| A pump model that visitors can change | The brief planned a small twin demo for month three. A twin is hard to explain in words. The figures come from standard pump laws and are labelled illustrative | A picture of a dashboard that does not exist |
+| A page for EU dates, from `rules.yaml` | It answers the first question of a buyer and links to official sources | Dates on offer pages only |
+| Pages leave missing facts out. Only the legal notice and the privacy page show them | Brackets made every page look unfinished. In a legal text a silent gap would mislead | Brackets everywhere, as in the brief |
+| `npm run slots` reads the source, not only the pages | A hidden gap must still stop the launch | Counting visible slots |
+| Draft wording for the services, the twin product and the research projects | Empty steps cannot be judged. No numbers, clients or results were added. Live builds still stop until a named person has reviewed each offer | Leaving them empty |
+| Menus use `details`, with a small script for Escape and clicks elsewhere | They work without JavaScript | A script-only menu |
+| Menus leave planned products out | A menu has no room to say "planned" | Listing them without a label |
+| Trust centre moved from the header to the footer | The dates page earns the place, and most visitors who need the trust centre look in the footer | Six entries in the header |
+| The logo is provisional: an E whose middle bar is a horizon | A site without a mark looks unfinished. The company should replace or approve it | A plain wordmark, as in the brief |
+
+The next three sections cover the foundation and homepage (Prompt 1), the next three the remaining pages (Prompt 2), and the rest cover the review before launch and its follow-up.
 
 ## Where two lenses conflicted
 

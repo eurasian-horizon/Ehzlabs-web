@@ -1,70 +1,98 @@
 ---
 import { getCopy, localPath } from '../i18n/index.ts';
 import type { Locale } from '../i18n/locales.ts';
-import type { Tone } from '../lib/rules.ts';
+import { getMenuOffers } from '../lib/content.ts';
+import { offerPath } from '../lib/rules.ts';
 import { site } from '../site.ts';
 import Button from './Button.astro';
 import LanguageSwitch from './LanguageSwitch.astro';
+import Logo from './Logo.astro';
 
 interface Props {
   locale: Locale;
-  tone: Tone;
 }
-const { locale, tone } = Astro.props;
+const { locale } = Astro.props;
 const t = getCopy(locale);
-const home = localPath(locale, '/');
 // Keep the offer on the enquiry, including when the server shows an error.
 const withForm = ['/', '/contact', '/enquiry', '/products/[slug]', '/services/[slug]', '/research/[slug]'];
 const contact = withForm.includes(Astro.routePattern) ? '#contact' : localPath(locale, '/contact');
-const links = (['products', 'services', 'research', 'trust', 'company'] as const).map((key) => ({
+const groups = await Promise.all(
+  ([
+    ['product', '/products', t.nav.products, t.nav.allProducts],
+    ['service', '/services', t.nav.services, t.nav.allServices],
+  ] as const).map(async ([type, path, label, all]) => ({
+    label,
+    all,
+    href: localPath(locale, path),
+    offers: (await getMenuOffers(type)).map((offer) => ({
+      name: offer.shortName ?? offer.name,
+      summary: offer.summary,
+      href: localPath(locale, offerPath(offer)),
+    })),
+  })),
+);
+const links = (['regulations', 'research', 'company'] as const).map((key) => ({
   label: t.nav[key],
   href: localPath(locale, `/${key}`),
 }));
 const path = Astro.url.pathname.replace(/\/$/, '');
+const inside = (href: string) => path === href || path.startsWith(`${href}/`);
 /** "page" on the section's own page, "true" on the pages below it. */
-const current = (href: string) =>
-  path === href ? 'page' : path.startsWith(`${href}/`) ? 'true' : undefined;
+const current = (href: string) => (path === href ? 'page' : inside(href) ? 'true' : undefined);
 ---
 
-<header class:list={['header', 'wrap', `tone-${tone}`]}>
-  <a class="wordmark" href={home}>{site.name}</a>
+<header class="header wrap tone-white">
+  <a class="brand" href={localPath(locale, '/')}><Logo />{site.name}</a>
   <nav class="wide" aria-label={t.mainNavigation}>
-    <ul>
+    <ul class="bar">
       {
-        links.map(({ label, href }) => (
+        groups.map((group) => (
           <li>
-            <a href={href} aria-current={current(href)}>
-              {label}
-            </a>
+            <details name="site-menu">
+              <summary class:list={{ inside: inside(group.href) }}>{group.label}</summary>
+              <div class="panel wrap tone-white">
+                <ul>
+                  {group.offers.map((offer) => (
+                    <li>
+                      <a href={offer.href} aria-current={current(offer.href)}>{offer.name}</a>
+                      <p>{offer.summary}</p>
+                    </li>
+                  ))}
+                </ul>
+                <a class="all" href={group.href} aria-current={current(group.href)}>{group.all}</a>
+              </div>
+            </details>
           </li>
         ))
       }
+      {links.map(({ label, href }) => <li><a href={href} aria-current={current(href)}>{label}</a></li>)}
     </ul>
     <LanguageSwitch locale={locale} />
-    <Button class="compact" href={contact}>{t.talkToEngineer}</Button>
   </nav>
+  <Button class="compact" href={contact}>{t.talkToEngineer}</Button>
   <button class="toggle" type="button" command="show-modal" commandfor="menu" aria-haspopup="dialog">
     {t.menu}
   </button>
 </header>
 
-<dialog id="menu" class="menu wrap tone-night" aria-label={t.menu}>
+<dialog id="menu" class="menu wrap tone-white" aria-label={t.menu}>
   <div class="menu-top">
-    <span class="wordmark">{site.name}</span>
+    <span class="brand"><Logo />{site.name}</span>
     <button class="toggle" type="button" command="close" commandfor="menu">{t.close}</button>
   </div>
   <nav aria-label={t.mainNavigation}>
-    <p>{t.goTo}</p>
     <ul class="menu-links">
       {
-        links.map(({ label, href }) => (
+        groups.map((group) => (
           <li>
-            <a href={href} aria-current={current(href)}>
-              {label}
-            </a>
+            <a href={group.href} aria-current={current(group.href)}>{group.label}</a>
+            <ul>
+              {group.offers.map(({ name, href }) => <li><a href={href} aria-current={current(href)}>{name}</a></li>)}
+            </ul>
           </li>
         ))
       }
+      {links.map(({ label, href }) => <li><a href={href} aria-current={current(href)}>{label}</a></li>)}
     </ul>
   </nav>
   <LanguageSwitch locale={locale}>
@@ -74,8 +102,20 @@ const current = (href: string) =>
 </dialog>
 
 <script>
-  // The browser opens and closes the dialog, holds focus inside it and handles
-  // Escape. This covers older browsers without command buttons, and in-page links.
+  // The browser opens and closes the menus. This adds what it does not do:
+  // closing the drop-downs with Escape or a click elsewhere, older browsers
+  // without command buttons, and links inside the phone menu.
+  const dropDowns = [...document.querySelectorAll<HTMLDetailsElement>('.header details')];
+  document.addEventListener('click', ({ target }) => {
+    for (const menu of dropDowns) if (!(target instanceof Node && menu.contains(target))) menu.open = false;
+  });
+  document.addEventListener('keydown', ({ key }) => {
+    const open = key === 'Escape' && dropDowns.find((menu) => menu.open);
+    if (!open) return;
+    open.open = false;
+    open.querySelector('summary')?.focus();
+  });
+
   const menu = document.querySelector<HTMLDialogElement>('#menu');
   if (menu) {
     if (!('commandForElement' in HTMLButtonElement.prototype)) {
@@ -86,7 +126,7 @@ const current = (href: string) =>
       if (event.target instanceof Element && event.target.closest('a')) menu.close();
     });
     // Rotating a tablet can reveal the full navigation behind an open menu.
-    matchMedia('(min-width: 68.75em)').addEventListener('change', () => menu.close());
+    matchMedia('(min-width: 64em)').addEventListener('change', () => menu.close());
   }
 </script>
 
@@ -96,39 +136,110 @@ const current = (href: string) =>
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0.5rem 2rem;
-    min-height: 5.4375rem;
+    gap: 0.5rem 2.5rem;
+    min-height: 5rem;
     padding-block: 0.75rem;
   }
-  .wordmark {
-    font-size: 1.25rem;
-    font-weight: var(--weight-strong);
-    letter-spacing: -0.01em;
-    text-decoration: none;
+  .header {
+    position: relative;
+    border-bottom: var(--rule) solid var(--line);
   }
-  .wide,
-  .wide ul {
+  .menu-top {
+    justify-content: space-between;
+  }
+  .brand {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 0.25rem 2.25rem;
+    gap: 0.75rem;
+    margin-right: auto;
+    font-family: var(--font-head);
+    font-size: 1.4rem;
+    font-weight: var(--weight-display);
+    line-height: 1.1;
+    text-decoration: none;
   }
   .wide {
     display: none;
-    font-size: var(--size-small);
   }
-  .wide a:not(.button) {
-    display: inline-block;
-    padding-block: 0.25rem;
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 2rem;
+  }
+  .bar > li > a,
+  summary {
+    display: block;
+    padding-block: 0.4rem;
+    font-weight: var(--weight-medium);
     text-decoration: none;
+    cursor: pointer;
   }
-  .wide a:not(.button):hover,
-  a[aria-current]:not(.button) {
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::after {
+    content: '';
+    width: 0.45rem;
+    height: 0.45rem;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-0.12rem) rotate(45deg);
+  }
+  [open] > summary::after {
+    transform: translateY(0.12rem) rotate(225deg);
+  }
+  .bar > li > a:hover,
+  summary:hover {
     text-decoration: underline;
   }
-  .wide :global(.compact) {
-    padding: 0.7rem 1.1rem;
+  .bar > li > a[aria-current],
+  .inside,
+  [open] > summary {
+    box-shadow: inset 0 -3px var(--weld);
+  }
+  .panel {
+    position: absolute;
+    z-index: 2;
+    top: 100%;
+    left: 0;
+    right: 0;
+    padding-block: 2rem 2.25rem;
+    border-block: var(--rule) solid var(--line);
+    border-bottom: 3px solid var(--night);
+  }
+  .panel ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+    gap: 1.5rem 2.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .panel li a {
+    display: inline-block;
+    font-family: var(--font-head);
+    font-size: 1.3rem;
+    font-weight: var(--weight-display);
+    line-height: 1.3;
+  }
+  .panel p {
+    margin-top: 0.25rem;
+    color: var(--slate);
+    font-size: var(--size-small);
+    line-height: 1.4;
+  }
+  .all {
+    display: inline-block;
+    font-weight: var(--weight-medium);
+  }
+  .header :global(.compact) {
+    display: none;
+    padding: 0.6rem 1.1rem;
   }
   .toggle {
     margin-right: -0.75rem;
@@ -137,7 +248,7 @@ const current = (href: string) =>
     background: none;
     color: inherit;
     font: inherit;
-    font-weight: var(--weight-medium);
+    font-weight: var(--weight-strong);
     cursor: pointer;
   }
   .toggle:hover {
@@ -154,31 +265,40 @@ const current = (href: string) =>
     border: 0;
     overflow-y: auto;
   }
-  .menu-links {
-    margin-bottom: 1.75rem;
+  .menu-links > li {
+    padding-block: 0.6rem;
+    border-top: var(--rule) solid var(--line);
   }
   .menu-links a {
     display: block;
-    padding-block: 0.95rem;
-    border-bottom: var(--rule) solid var(--far);
-    font-size: 1.875rem;
-    font-weight: var(--weight-display);
-    letter-spacing: var(--tracking-display);
-    line-height: 1.2;
+    padding-block: 0.3rem;
     text-decoration: none;
   }
-  .menu-links a:hover {
+  .menu-links > li > a {
+    font-family: var(--font-head);
+    font-size: 1.5rem;
+    font-weight: var(--weight-display);
+    line-height: 1.3;
+  }
+  .menu-links a:hover,
+  .menu-links a[aria-current] {
     text-decoration: underline;
   }
   .menu :global(.menu-contact) {
     width: 100%;
-    margin-top: 1.75rem;
+    margin-top: 1rem;
   }
 
+  @media (min-width: 34em) {
+    .header :global(.compact) {
+      display: inline-block;
+    }
+  }
   /* Without the script a fragment link would leave the dialog over the form. */
-  @media (min-width: 68.75em), (scripting: none) {
-    .wide {
-      display: flex;
+  @media (min-width: 64em), (scripting: none) {
+    .wide,
+    .header :global(.compact) {
+      display: block;
     }
     .header .toggle {
       display: none;

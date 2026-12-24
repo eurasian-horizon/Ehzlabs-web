@@ -1,0 +1,66 @@
+---
+import type { Rule } from '../content/schemas.ts';
+import { getCopy } from '../i18n/index.ts';
+import type { Locale } from '../i18n/locales.ts';
+import { formatDate } from '../lib/format.ts';
+
+/** Dated rules, each with its official source and the day it was checked. */
+interface Props {
+  rules: Rule[];
+  locale: Locale;
+}
+const { rules, locale } = Astro.props;
+const t = getCopy(locale).pages.rules;
+---
+
+<ul>
+  {
+    rules.map((rule) => (
+      <li>
+        <p class="date">
+          {formatDate(rule.date, locale)}
+          {rule.planned && <span>{t.planned}</span>}
+        </p>
+        <div>
+          <p>{rule.rule}</p>
+          <p class="source">
+            {t.source}: <a href={rule.sourceUrl}>{rule.sourceName}</a>, {t.checked(formatDate(rule.checkedOn, locale))}
+          </p>
+        </div>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  li {
+    display: grid;
+    gap: 0.25rem 2rem;
+    padding-block: 1.1rem;
+    border-top: var(--rule) solid var(--line);
+  }
+  li p {
+    max-width: 44rem;
+  }
+  .date {
+    font-family: var(--font-head);
+    font-size: 1.3rem;
+    font-weight: var(--weight-display);
+    line-height: 1.25;
+  }
+  .date span {
+    display: block;
+    font-family: var(--font);
+    font-size: var(--size-small);
+    font-weight: var(--weight-body);
+  }
+  .source {
+    color: var(--slate);
+    font-size: var(--size-small);
+  }
+  @media (min-width: 48em) {
+    li {
+      grid-template-columns: 12rem minmax(0, 1fr);
+    }
+  }
+</style>

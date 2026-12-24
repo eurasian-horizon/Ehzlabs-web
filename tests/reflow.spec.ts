@@ -2,7 +2,8 @@ import { expect, test, type Locator } from '@playwright/test';
 import { doubleText, overflow } from './helpers.ts';
 import { fixtures } from './servers.ts';
 
-async function checkRows(rows: Locator, stacked: boolean) {
+/** Without a second argument, side by side or stacked are both fine as long as the value has room. */
+async function checkRows(rows: Locator, stacked?: boolean) {
   const sizes = await rows.evaluateAll((items) => items.map((row) => {
     const label = row.querySelector('dt')!.getBoundingClientRect();
     const value = row.querySelector('dd')!.getBoundingClientRect();
@@ -15,39 +16,37 @@ async function checkRows(rows: Locator, stacked: boolean) {
   }));
   expect(sizes.length).toBeGreaterThan(0);
   for (const size of sizes) {
-    expect(size.stacked).toBe(stacked);
-    if (stacked) {
-      expect(size.width).toBeCloseTo(size.row, 0);
-      expect(size.width).toBeGreaterThanOrEqual(240);
-    }
+    if (stacked !== undefined) expect(size.stacked).toBe(stacked);
+    if (stacked) expect(size.width).toBeCloseTo(size.row, 0);
+    if (stacked !== false) expect(size.width).toBeGreaterThanOrEqual(240);
   }
 }
 
 for (const width of [960, 1100, 1440]) {
   test(`headline and values have room at ${width} with normal and doubled text`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    for (const path of ['/', '/products/product-passports']) {
+    for (const path of ['/', `${fixtures.url}/products/product-passports`]) {
       await page.goto(path);
       await page.evaluate(() => document.fonts.ready);
       const rows = page.locator(path === '/' ? '.passport dl:visible > div' : '.facts > div');
       for (const doubled of [false, true]) {
         if (doubled) await doubleText(page);
         expect(await overflow(page), path).toEqual({ scroll: 0, wide: [] });
-        if (doubled || width >= 1100) await checkRows(rows, doubled);
+        if (doubled || width >= 1100) await checkRows(rows, path === '/' ? doubled : undefined);
         if (path !== '/') continue;
         const headline = await page.locator('h1').evaluate((heading) => {
           const box = heading.getBoundingClientRect();
           const style = getComputedStyle(heading);
-          const aside = document.querySelector('.sky .aside')!.getBoundingClientRect();
+          const photo = document.querySelector('.page-header .picture')!.getBoundingClientRect();
           return {
             width: box.width / parseFloat(style.fontSize),
             lines: Math.round(box.height / parseFloat(style.lineHeight)),
-            stacked: aside.top >= box.bottom,
+            stacked: photo.top >= box.bottom,
           };
         });
         expect(headline.width).toBeGreaterThanOrEqual(6);
-        expect(headline.lines).toBe(3);
-        expect(headline.stacked).toBe(doubled || width === 960);
+        expect(headline.lines).toBeLessThanOrEqual(4);
+        expect(headline.stacked).toBe(doubled);
       }
     }
   });

@@ -26,19 +26,63 @@ test('accessibility scan with the menu open', async ({ page }) => {
   await scan(page);
 });
 
-test('headline, button and all three bands fit in 1440 x 900', async ({ page }) => {
+test('headline, buttons, photograph and deadlines fit in 1440 x 900', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   await expect(page.locator('h1')).toHaveCount(1);
-  await expect(page.getByRole('link', { name: 'Open a sample passport' })).toBeInViewport({ ratio: 1 });
-  const bands = page.locator('.band');
-  await expect(bands).toHaveCount(3);
-  expect(await bands.locator('h2').allTextContents()).toEqual([
-    'Research, further out',
-    'Services, built with you',
-    'Products, ready now',
-  ]);
-  for (const band of await bands.all()) await expect(band).toBeInViewport({ ratio: 1 });
+  for (const name of ['Ask for a demo', 'Open a sample passport'])
+    await expect(page.getByRole('link', { name })).toBeInViewport({ ratio: 1 });
+  const photo = page.locator('.page-header img');
+  await expect(photo).toBeInViewport({ ratio: 1 });
+  expect(await photo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBeGreaterThan(600);
+  await expect(page.locator('.deadlines')).toBeInViewport({ ratio: 1 });
+});
+
+test('drop-down menus open one at a time and close with Escape, a click elsewhere, or a choice', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const products = page.locator('summary', { hasText: 'Products' });
+  const services = page.locator('summary', { hasText: 'Services' });
+  const passport = page.locator('.panel').getByRole('link', { name: 'Digital product passports' });
+  const review = page.locator('.panel').getByRole('link', { name: 'Security review' });
+  await products.focus();
+  await page.keyboard.press('Enter');
+  await expect(passport).toBeVisible();
+  await scan(page);
+  await services.click();
+  await expect(review).toBeVisible();
+  await expect(passport).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(review).toBeHidden();
+  await expect(services).toBeFocused();
+  await services.click();
+  await page.locator('.deadlines h2').click();
+  await expect(review).toBeHidden();
+  await services.click();
+  await review.click();
+  await expect(page).toHaveURL('/services/security-review');
+});
+
+test('the pump model compares two ways to the same flow', async ({ page }) => {
+  await page.goto('/');
+  const model = page.locator('.model');
+  const verdict = model.getByRole('status');
+  await expect(verdict).toHaveText('Full speed, valve open: the pump draws 10.5 kW.');
+  await model.getByRole('button', { name: 'closing the valve' }).click();
+  await expect(verdict).toHaveText('The pump draws 9.3 kW. Slowing the motor for the same flow, with the valve open, would take 4.9 kW.');
+  await expect(model.locator('[data-out=flow]')).toHaveText('70');
+  await model.getByRole('button', { name: 'slowing the motor' }).click();
+  await expect(verdict).toHaveText('The pump draws 4.9 kW. Closing the valve for the same flow would take 9.3 kW.');
+  await expect(model.locator('[data-out=flow]')).toHaveText('70');
+  await expect(model.getByRole('button', { name: 'slowing the motor' })).toHaveAttribute('aria-pressed', 'true');
+  await model.getByRole('button', { name: 'Reset to full flow' }).click();
+  await expect(model.locator('[data-out=flow]')).toHaveText('100');
+  const line = await model.locator('[data-line=pump]').getAttribute('d');
+  await model.getByLabel('Motor speed').focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(model.locator('[data-out=speed]')).toHaveText('99%');
+  expect(await model.locator('[data-line=pump]').getAttribute('d')).not.toBe(line);
+  await scan(page);
 });
 
 test('keyboard reaches everything in order and focus is visible', async ({ page }) => {
@@ -46,8 +90,8 @@ test('keyboard reaches everything in order and focus is visible', async ({ page 
   await page.goto('/');
   const stops = await tabThrough(page);
   expect(stops.slice(0, 3)).toEqual(['Skip to content', 'Eurasian Horizon', 'Products']);
-  for (const name of ['Talk to an engineer', 'Open a sample passport', 'Decentralised traceability',
-    'AI engineering', 'Digital twins', 'See research projects', 'Public', 'email', 'message', 'Accessibility'])
+  for (const name of ['Talk to an engineer', 'Open a sample passport', 'All dates, with sources', 'Public',
+    'closing the valve', 'pump-speed', 'AI engineering', 'See all research', 'email', 'message', 'Accessibility'])
     expect(stops).toContain(name);
 });
 
@@ -62,7 +106,8 @@ test('arrow keys switch the passport view', async ({ page }) => {
   await page.goto('/');
   const passport = page.locator('.passport');
   await page.getByRole('radio', { name: 'Public' }).focus();
-  await expect(passport.locator('.closed:visible')).toHaveText(['Visible to repairers and authorities', 'Only visible to authorities']);
+  await expect(passport.locator('.closed:visible')).toHaveText(
+    ['Visible to repairers and authorities', 'Only visible to authorities', 'Visible to repairers and authorities']);
   await page.keyboard.press('ArrowRight');
   await expect(passport.getByText('93%').locator('visible=true')).toHaveCount(1);
   await expect(passport.locator('[data-view=repairer]').getByText('93%')).toBeVisible();
@@ -107,11 +152,15 @@ test('without JavaScript the public view shows and views still switch', async ({
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto('/');
+  const views = page.locator('.passport dl:visible');
   await expect(page.locator('dl[data-view=public]')).toBeVisible();
-  await expect(page.locator('dl:visible')).toHaveCount(1);
+  await expect(views).toHaveCount(1);
+  await expect(page.locator('.model svg')).toBeVisible();
+  await expect(page.getByText('The controls need JavaScript')).toBeVisible();
+  await expect(page.locator('.model input:visible')).toHaveCount(0);
   await page.getByRole('radio', { name: 'Repairer' }).check();
   await expect(page.locator('dl[data-view=repairer]')).toBeVisible();
-  await expect(page.locator('dl:visible')).toHaveCount(1);
+  await expect(views).toHaveCount(1);
   await context.close();
 });
 
@@ -169,7 +218,7 @@ for (const width of [320, 390, 768, 1100, 1440, 1920]) {
     await page.reload();
     await page.evaluate(() => {
       const words = ['Lieferkettensorgfaltspflichtengesetz', 'Высокопроизводительная прослеживаемость'];
-      document.querySelectorAll('.band a, li a, li p, h2, h3, dd, dt, .button, label span')
+      document.querySelectorAll('li a, li p, h1, h2, h3, dd, dt, .button, summary, .presets button, label, label span')
         .forEach((el, i) => (el.textContent = words[i % 2]!));
     });
     expect(await overflow(page), 'long words').toEqual({ scroll: 0, wide: [] });
@@ -181,7 +230,8 @@ for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto('/');
     const small = await page.evaluate(() =>
-      [...document.querySelectorAll('a, button, input, textarea')]
+      [...document.querySelectorAll('a, button, input, textarea, summary')]
+        .filter((el) => el.checkVisibility())
         .map((el) => ({ name: el.textContent!.trim() || el.id, box: el.getBoundingClientRect() }))
         .filter(({ box }) => box.width > 0 && (box.height < 24 || box.width < 24))
         .map(({ name, box }) => `${name} ${box.width}x${box.height}`));
@@ -236,4 +286,5 @@ test('the form cannot be sent while no enquiry address is set', async ({ page })
   await page.goto('/');
   await expect(page.getByRole('button', { name: 'Send to an engineer' })).toBeDisabled();
   await expect(page.getByText('this form does not send yet')).toBeVisible();
+  await expect(page.getByText('We keep your email')).toHaveCount(0);
 });

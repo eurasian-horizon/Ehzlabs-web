@@ -1,10 +1,12 @@
-# Sample topic from the mockup. Replace with the real research.
+# Draft. Confirm every line, then fill in the [missing facts].
 slug: decentralised-traceability
 name: Decentralised traceability
 type: research
 capabilities: [blockchain, dpp]
 summary: Explores a shared history between companies that compete.
-doesNot: ["[What this research does not cover]"]
+doesNot:
+  - Tracking people
+  - A finished network that companies can join
 order: 1
 reviewedOn: "[Date]"
 reviewedBy: "[Reviewer]"

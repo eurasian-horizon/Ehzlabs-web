@@ -1,4 +1,4 @@
-# Sample project from the mockup. Replace with the real project.
+# Draft. Confirm every line, then fill in the [missing facts].
 slug: trace-answers
 offer: verifiable-ai
 question: Can a model’s answer be traced to the record it came from?
@@ -11,5 +11,5 @@ funder: "[Internal]"
 outputs:
   - { date: "[Date]", title: "[Prototype]" }
 order: 2
-method: "[Two or three plain sentences: the problem, the method, and what would count as a useful answer.]"
+method: A model can give a fluent answer with no way to see what it rests on. We are looking at how to tie each statement to the record it used, so a reader can open that record. A useful answer would also show when no source supports a statement.
 didNotWork: ["[What did not work, or what is still open]"]

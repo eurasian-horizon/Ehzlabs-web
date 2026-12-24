@@ -1,18 +1,30 @@
-# Sample offer from the mockup. Replace with the real service.
+# Draft. Confirm every line, then fill in the [missing facts].
 slug: privacy-engineering
 name: Privacy engineering
-shortName: Privacy
+shortName: Privacy engineering
 type: service
 capabilities: [privacy]
 summary: We reduce the personal data your systems need.
-doesNot: ["[What this service does not do]"]
+photo: circuit
+steps:
+  frame:
+    text: Map which personal data you hold, where it goes and what it is used for.
+    deliverable: a data map
+  prove:
+    text: Test whether the same work can be done with less data, or with data that names nobody.
+    deliverable: a comparison of results before and after
+  build:
+    text: Change the systems, including access rules and deletion dates.
+    deliverable: working changes in your environment
+  handOver:
+    text: Document each decision and show your team how to check new requests.
+    deliverable: a decision record and a checklist
+doesNot:
+  - Give legal advice
+  - Act as your data protection officer
+  - Promise that anonymised data can never be linked to a person
+length: "[weeks]"
+team: "[roles]"
 order: 3
 reviewedOn: "[Date]"
 reviewedBy: "[Reviewer]"
-length: "[weeks]"
-team: "[roles]"
-steps:
-  frame: { text: "[What happens in this step]", deliverable: "[What the client keeps]" }
-  prove: { text: "[What happens in this step]", deliverable: "[What the client keeps]" }
-  build: { text: "[What happens in this step]", deliverable: "[What the client keeps]" }
-  handOver: { text: "[What happens in this step]", deliverable: "[What the client keeps]" }

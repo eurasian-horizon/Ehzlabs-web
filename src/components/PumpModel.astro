@@ -1,0 +1,356 @@
+---
+import { getCopy } from '../i18n/index.ts';
+import type { Locale } from '../i18n/locales.ts';
+import { operatingPoint } from '../lib/pump.ts';
+import { chart, linePath, pipeLine, pumpLine, x, y } from './pump-chart.ts';
+
+/** A pump the visitor can change. It is drawn at full flow, then pump-model.ts takes over. */
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = getCopy(locale).pump;
+const start = operatingPoint(1, 1);
+// The script fills {0}, {1} and {2}, so all wording stays with the translations.
+const wording = JSON.stringify({
+  locale,
+  texts: {
+    full: t.full('{0}'),
+    saving: t.saving('{0}', '{1}'),
+    waste: t.waste('{0}', '{1}'),
+    probe: t.probe('{0}', '{1}', '{2}'),
+    probeHint: t.probeHint,
+  },
+});
+const facts = [
+  { key: 'flow', label: t.flow, value: start.flow.toFixed(0), unit: 'm³/h' },
+  { key: 'head', label: t.head, value: start.head.toFixed(1), unit: 'm' },
+  { key: 'power', label: t.power, value: start.power.toFixed(1), unit: 'kW' },
+];
+---
+
+<div class="model tone-white" data-pump={wording}>
+ <div class="parts">
+  <div class="controls">
+    <h3>{t.title}</h3>
+    <div class="presets" role="group" aria-labelledby="pump-compare">
+      <p id="pump-compare">{t.compare}</p>
+      <button type="button" data-preset="valve">{t.byValve}</button>
+      <button type="button" data-preset="speed">{t.bySpeed}</button>
+    </div>
+    <div class="slider">
+      <label for="pump-speed">{t.speed}</label>
+      <span class="setting" aria-hidden="true" data-out="speed">100%</span>
+      <input id="pump-speed" type="range" min="60" max="100" value="100" aria-valuetext="100%" autocomplete="off" />
+    </div>
+    <div class="slider">
+      <label for="pump-valve">{t.valve}</label>
+      <span class="setting" aria-hidden="true" data-out="valve">100%</span>
+      <input id="pump-valve" type="range" min="10" max="100" value="100" aria-valuetext="100%" autocomplete="off" />
+    </div>
+    <button type="button" class="reset" data-preset="reset">{t.reset}</button>
+    <p class="no-script">{t.noScript}</p>
+  </div>
+
+  <div class="result">
+    <dl>
+      {
+        facts.map(({ key, label, value, unit }) => (
+          <div>
+            <dt>{label}</dt>
+            <dd><span data-out={key}>{value}</span> {unit}</dd>
+          </div>
+        ))
+      }
+    </dl>
+    <p class="verdict" role="status" data-out="verdict">{t.full(start.power.toFixed(1))}</p>
+    <figure>
+      <ul class="key" aria-hidden="true">
+        <li><i class="pump"></i>{t.pumpLine}</li>
+        <li><i class="pipe"></i>{t.pipeLine}</li>
+        <li><i class="point"></i>{t.point}</li>
+      </ul>
+      <svg viewBox={`0 0 ${chart.width} ${chart.height}`} role="img" aria-label={t.chart}>
+        <g class="grid">
+          {chart.heads.map((head) => <path d={`M${x(0)} ${y(head)}H${x(chart.maxFlow)}`} />)}
+        </g>
+        <g class="ticks">
+          {chart.heads.map((head) => <text x={x(0) - 8} y={y(head)} dy="0.35em" text-anchor="end">{head}</text>)}
+          {chart.flows.map((flow) => <text x={x(flow)} y={y(0) + 8} dy="0.8em" text-anchor="middle">{flow}</text>)}
+          <text x={x(0)} y={20} text-anchor="start">{t.headAxis}</text>
+          <text x={x(chart.maxFlow)} y={chart.height - 6} text-anchor="end">{t.flowAxis}</text>
+        </g>
+        <path class="line pump" data-line="pump" d={linePath(pumpLine(1))}></path>
+        <path class="line pipe" data-line="pipe" d={linePath(pipeLine(1))}></path>
+        <path class="probe" data-probe d=""></path>
+        <circle data-point cx={x(start.flow)} cy={y(start.head)} r="6"></circle>
+      </svg>
+      <figcaption data-out="probe">{t.probeHint}</figcaption>
+    </figure>
+    <p class="note">{t.note}</p>
+  </div>
+ </div>
+</div>
+
+<script>
+  import { startPumpModel } from './pump-model.ts';
+  document.querySelectorAll<HTMLElement>('[data-pump]').forEach(startPumpModel);
+</script>
+
+<style>
+  .model {
+    container-type: inline-size;
+    border: var(--rule) solid var(--line);
+    border-top: 4px solid var(--night);
+  }
+  .controls,
+  .result {
+    min-width: 0;
+    padding: 1.5rem;
+  }
+  .controls {
+    display: grid;
+    align-content: start;
+    gap: 1.4rem;
+  }
+  .presets {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .presets p {
+    font-weight: var(--weight-medium);
+  }
+  button {
+    padding: 0.65rem 1rem;
+    border: var(--rule) solid var(--night);
+    border-radius: var(--radius);
+    background: var(--white);
+    color: var(--night);
+    font: inherit;
+    font-weight: var(--weight-medium);
+    line-height: 1.3;
+    text-align: left;
+    cursor: pointer;
+  }
+  button:hover {
+    background: var(--haze);
+  }
+  button[aria-pressed='true'] {
+    background: var(--night);
+    color: var(--white);
+  }
+  .reset {
+    justify-self: start;
+    padding: 0.2rem 0;
+    border: 0;
+    background: none;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .reset:hover {
+    background: none;
+    text-decoration-thickness: 2px;
+  }
+  .slider {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.2rem 1rem;
+  }
+  .slider label,
+  .setting {
+    font-weight: var(--weight-medium);
+  }
+  .setting,
+  dd {
+    font-variant-numeric: tabular-nums;
+  }
+  input {
+    grid-column: 1 / -1;
+    width: 100%;
+    height: 2rem;
+    margin: 0;
+    accent-color: var(--night);
+    cursor: pointer;
+  }
+  dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 2.5rem;
+  }
+  dl div {
+    min-width: 0;
+  }
+  dt {
+    color: var(--slate);
+    font-size: var(--size-small);
+  }
+  dd {
+    font-family: var(--font-head);
+    font-size: 1.75rem;
+    font-weight: var(--weight-display);
+    line-height: 1.15;
+  }
+  .verdict {
+    /* Room for the longest sentence, so the chart does not jump. */
+    min-height: 3.1em;
+    margin-top: 1rem;
+    max-width: none;
+  }
+  figure {
+    margin: 0.5rem 0 0;
+  }
+  .key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    font-size: var(--size-small);
+  }
+  .key li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .key i {
+    flex: none;
+    width: 1.4rem;
+    border-top: 3px solid var(--chart-1);
+  }
+  .key .pipe {
+    border-color: var(--chart-2);
+  }
+  .key .point {
+    width: 0.75rem;
+    height: 0.75rem;
+    border: 0;
+    border-radius: 50%;
+    background: var(--night);
+  }
+  svg {
+    display: block;
+    width: 100%;
+    margin-top: 0.5rem;
+    overflow: visible;
+    touch-action: pan-y;
+  }
+  .grid path {
+    stroke: var(--line);
+    stroke-width: 1;
+  }
+  .ticks {
+    fill: var(--slate);
+    font-size: 13px;
+  }
+  .line {
+    fill: none;
+    stroke: var(--chart-1);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .line.pipe {
+    stroke: var(--chart-2);
+  }
+  .probe {
+    stroke: var(--slate);
+    stroke-width: 1;
+  }
+  circle {
+    fill: var(--night);
+    stroke: var(--white);
+    stroke-width: 2;
+  }
+  figcaption,
+  .note,
+  .no-script {
+    color: var(--slate);
+    font-size: var(--size-small);
+  }
+  figcaption {
+    min-height: 1.55em;
+  }
+  .note {
+    margin-top: 0.75rem;
+  }
+  .no-script {
+    display: none;
+  }
+  @media (scripting: none) {
+    .no-script {
+      display: block;
+    }
+    .presets,
+    .slider,
+    .reset,
+    figcaption {
+      display: none;
+    }
+  }
+  @media (forced-colors: active) {
+    button[aria-pressed='true'] {
+      background: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+    /* Drawings keep their own colours here, so each part names a system colour. */
+    .grid path {
+      stroke: GrayText;
+    }
+    .ticks {
+      fill: CanvasText;
+    }
+    .line,
+    .line.pipe,
+    .probe {
+      stroke: CanvasText;
+    }
+    .line.pipe {
+      stroke-dasharray: 9 7;
+    }
+    .key .pipe {
+      border-top-style: dashed;
+    }
+    circle {
+      fill: Highlight;
+      stroke: Canvas;
+    }
+    .key .point {
+      background: Highlight;
+      forced-color-adjust: none;
+    }
+  }
+  /* The drawing shrinks with the page, so its text grows to stay readable. */
+  @container (width < 30rem) {
+    .ticks {
+      font-size: 25px;
+    }
+    .line {
+      stroke-width: 5;
+    }
+    .probe {
+      stroke-width: 2;
+    }
+    circle {
+      r: 11px;
+      stroke-width: 4;
+    }
+    .controls,
+    .result {
+      padding: 1.1rem;
+    }
+    .verdict {
+      min-height: 4.7em;
+    }
+    figcaption {
+      min-height: 3.1em;
+    }
+  }
+  @container (min-width: 52rem) {
+    .parts {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr);
+    }
+    .controls {
+      border-right: var(--rule) solid var(--line);
+    }
+  }
+</style>

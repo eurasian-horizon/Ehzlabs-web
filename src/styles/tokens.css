@@ -1,34 +1,40 @@
 :root {
-  /* Colour. Night, dusk and far mark offer type and are never decoration. */
+  /* Colour. White carries the page, night the structure, weld marks what matters now. */
   --night: #1b2250;
+  --weld: #f4c430;
+  --haze: #eef1f5;
+  --slate: #4a5178;
+  --line: #ccd2de;
+  --madder: #a3203a;
+  --white: #fff;
+  /* Offer type, only in readiness markers and labels. */
   --dusk: #37418a;
   --far: #5963a8;
-  --weld: #f4c430;
-  --haze: #e8ecf1;
-  --madder: #a3203a;
-  --slate: #4a5178;
-  --line: #c3c9d8;
-  --white: #fff;
+  /* Chart lines. Checked for colour blindness and contrast on white. */
+  --chart-1: #2f55c8;
+  --chart-2: #bd7100;
 
   /* Type. Sizes run from a 390px phone to a 1440px desktop. The rem part keeps text zoom working. */
-  --font: 'Geologica Variable', 'Geologica fallback', Arial, sans-serif;
-  --weight-body: 350;
-  --weight-medium: 450;
-  --weight-strong: 600;
-  --weight-display: 560;
-  --tracking-display: -0.03em;
-  --size-hero: clamp(2.6rem, 1.925rem + 4.667vw, 6.125rem);
-  --size-h2: clamp(1.875rem, 1.55rem + 1.9vw, 3.25rem);
-  --size-near: clamp(1.875rem, 1.6rem + 1.25vw, 2.75rem);
-  --size-row: clamp(1.25rem, 1.12rem + 0.56vw, 1.625rem);
-  --size-mid: clamp(1.25rem, 1.12rem + 0.56vw, 1.625rem);
+  --font: 'Sofia Sans Variable', 'Sofia Sans fallback', Arial, sans-serif;
+  --font-head: 'Sofia Sans Semi Condensed Variable', 'Sofia Sans Semi Condensed fallback', Arial, sans-serif;
+  --weight-body: 400;
+  --weight-medium: 550;
+  --weight-strong: 680;
+  --weight-display: 700;
+  --tracking-display: -0.012em;
+  --size-hero: clamp(2.5rem, 2rem + 2.1vw, 3.9rem);
+  --size-h1: clamp(2.25rem, 1.85rem + 1.6vw, 3.35rem);
+  --size-h2: clamp(1.9rem, 1.65rem + 1.05vw, 2.6rem);
+  --size-h3: clamp(1.35rem, 1.28rem + 0.3vw, 1.55rem);
+  --size-row: clamp(1.3rem, 1.2rem + 0.4vw, 1.55rem);
+  --size-lead: clamp(1.15rem, 1.1rem + 0.25vw, 1.3rem);
   --size-body: 1.125rem;
   --size-small: 1rem;
 
   /* Space and shape */
-  --margin: clamp(22px, 7.05vw - 5.5px, 96px);
-  --page: 78rem;
-  --section: clamp(4rem, 2.8rem + 4.4vw, 7rem);
-  --rule: 1.5px;
+  --margin: clamp(20px, 5vw, 72px);
+  --page: 80rem;
+  --section: clamp(3.5rem, 2.6rem + 3.4vw, 6rem);
+  --rule: 1px;
   --radius: 3px;
 }

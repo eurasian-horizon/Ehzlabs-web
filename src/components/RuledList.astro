@@ -1,5 +1,7 @@
 ---
-/** A plain list with a line under each item. */
+import { known } from '../lib/slots.ts';
+
+/** A plain list with a line under each item. Leaves out [missing facts]. */
 interface Props {
   items: string[];
 }
@@ -7,7 +9,7 @@ const { items } = Astro.props;
 ---
 
 <ul>
-  {items.map((item) => <li>{item}</li>)}
+  {items.filter(known).map((item) => <li>{item}</li>)}
 </ul>
 
 <style>

@@ -2,6 +2,7 @@
 import FactsPanel from '../components/FactsPanel.astro';
 import PageHeader from '../components/PageHeader.astro';
 import TextSections from '../components/TextSections.astro';
+import { photos } from '../data/photos.ts';
 import { getCopy } from '../i18n/index.ts';
 import { defaultLocale as locale } from '../i18n/locales.ts';
 import Base from '../layouts/Base.astro';
@@ -19,10 +20,35 @@ const facts = [
 ---
 
 <Base title={t.title} description={t.lead} locale={locale}>
-  <PageHeader title={t.title} lead={t.lead} kind={pages.needsLegalReview} locale={locale}>
-    <FactsPanel slot="aside" heading={t.title} facts={facts} />
-  </PageHeader>
-  <div class="section wrap tone-haze prose">
+  <PageHeader title={t.title} lead={t.lead} kind={pages.needsLegalReview} locale={locale} />
+  <div class="section wrap tone-white prose">
+    <div class="facts-panel"><FactsPanel heading={t.title} facts={facts} showGaps /></div>
     <TextSections sections={t.sections.map(({ heading, text }) => ({ heading, text: [text] }))} />
+    <section id="photographs">
+      <h2>{t.photos}</h2>
+      <p>{t.photosText}</p>
+      <ul>
+        {
+          Object.values(photos).map((photo) => (
+            <li>
+              <a href={photo.source}>{photo.title}</a> {t.photoBy(photo.author)}, <a href={photo.licenceUrl}>{photo.licence}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
   </div>
 </Base>
+
+<style>
+  .facts-panel {
+    max-width: 40rem;
+  }
+  li {
+    padding-block: 0.5rem;
+    border-bottom: var(--rule) solid var(--line);
+  }
+  li a {
+    display: inline-block;
+  }
+</style>

@@ -1,0 +1,105 @@
+---
+import Button from '../components/Button.astro';
+import PageHeader from '../components/PageHeader.astro';
+import RuleList from '../components/RuleList.astro';
+import { getCopy, localPath } from '../i18n/index.ts';
+import { defaultLocale as locale } from '../i18n/locales.ts';
+import Base from '../layouts/Base.astro';
+import { getOffer, getRules } from '../lib/content.ts';
+import { demoId } from '../lib/demos.ts';
+import { formatDate } from '../lib/format.ts';
+import { offerPath } from '../lib/rules.ts';
+
+const { pages } = getCopy(locale);
+const t = pages.regulations;
+const groups = await Promise.all(
+  t.fields.map(async ({ offer: slug, heading }) => {
+    const offer = await getOffer(slug);
+    return { heading, id: slug, rules: await getRules(slug), name: offer.shortName ?? offer.name, path: offerPath(offer) };
+  }),
+);
+---
+
+<Base title={t.title} description={t.lead} locale={locale}>
+  <PageHeader title={t.title} lead={t.lead} photo="containers" locale={locale}>
+    <Button href={localPath(locale, '/contact')}>{t.ask}</Button>
+  </PageHeader>
+  <div class="section wrap tone-white groups">
+    {
+      groups.filter(({ rules }) => rules.length > 0).map((group) => (
+        <section aria-labelledby={`${group.id}-heading`}>
+          <h2 id={`${group.id}-heading`}>{group.heading}</h2>
+          <div>
+            <RuleList rules={group.rules} locale={locale} />
+            <a href={localPath(locale, group.path)}>{t.help(group.name)}</a>
+          </div>
+        </section>
+      ))
+    }
+    <p class="note">{pages.rules.note}</p>
+  </div>
+  <section class="section wrap tone-haze" aria-labelledby="battery-heading">
+    <h2 id="battery-heading">{t.battery.heading}</h2>
+    <dl>
+      {
+        t.battery.items.map(({ question, answer }) => (
+          <div>
+            <dt>{question}</dt>
+            <dd>{answer}</dd>
+          </div>
+        ))
+      }
+    </dl>
+    <p class="note">
+      {pages.rules.source}: <a href={t.battery.sourceUrl}>{t.battery.source}</a>, {pages.rules.checked(formatDate(t.battery.checkedOn, locale))}
+    </p>
+    <Button href={localPath(locale, `/#${demoId.passport}`)}>{t.battery.sample}</Button>
+  </section>
+</Base>
+
+<style>
+  .groups {
+    display: grid;
+    gap: 3.5rem;
+  }
+  .groups section {
+    display: grid;
+    gap: 1.25rem 3rem;
+  }
+  .groups section a {
+    display: inline-block;
+    margin-top: 0.5rem;
+    font-weight: var(--weight-medium);
+  }
+  .note {
+    max-width: none;
+    color: var(--slate);
+    font-size: var(--size-small);
+  }
+  dl {
+    display: grid;
+    gap: 2rem 4rem;
+    margin-block: 2rem;
+  }
+  dt {
+    margin-bottom: 0.35rem;
+    font-family: var(--font-head);
+    font-size: var(--size-h3);
+    font-weight: var(--weight-display);
+    line-height: 1.2;
+  }
+  dd {
+    max-width: 36rem;
+  }
+  .section > .note {
+    margin-bottom: 1.5rem;
+  }
+  @media (min-width: 60em) {
+    .groups section {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr);
+    }
+    dl {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

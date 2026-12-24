@@ -21,7 +21,7 @@ const qrTarget = Astro.site && new URL(`${Astro.url.pathname}#${anchor}`, Astro.
 ---
 
 <article class="passport tone-white">
-  <header class="tone-weld">
+  <header>
     <div>
       <h3>{t.title}</h3>
       <p>{t.fictional}</p>
@@ -55,7 +55,7 @@ const qrTarget = Astro.site && new URL(`${Astro.url.pathname}#${anchor}`, Astro.
             <dt>{field.label}</dt>
             {canRead(reader, field) ? (
               <dd>
-                {/* The font has no ₂, so CO₂ is set as a real subscript. */}
+                {/* CO₂ is set as a real subscript, so it does not depend on the font. */}
                 {field.value.split('₂').map((part, i) => (
                   <>{i > 0 && <sub>2</sub>}{part}</>
                 ))}
@@ -73,7 +73,8 @@ const qrTarget = Astro.site && new URL(`${Astro.url.pathname}#${anchor}`, Astro.
 <style>
   .passport {
     container-type: inline-size;
-    border: var(--rule) solid var(--slate);
+    border: var(--rule) solid var(--line);
+    border-top: 4px solid var(--weld);
   }
   header {
     display: flex;
@@ -81,7 +82,7 @@ const qrTarget = Astro.site && new URL(`${Astro.url.pathname}#${anchor}`, Astro.
     align-items: center;
     justify-content: space-between;
     gap: 1.25rem;
-    padding: 1.6rem 1.75rem;
+    padding: 1.4rem 1.75rem;
   }
   header > div:first-child {
     flex: 1 1 8rem;
@@ -89,21 +90,19 @@ const qrTarget = Astro.site && new URL(`${Astro.url.pathname}#${anchor}`, Astro.
   }
   h3 {
     margin-bottom: 0.4rem;
-    font-size: clamp(1.375rem, 1.25rem + 0.55vw, 1.75rem);
-    letter-spacing: -0.02em;
-    line-height: 1.15;
   }
   header p {
+    color: var(--slate);
     font-size: var(--size-small);
   }
   .qr {
-    width: 8rem;
+    width: 6.5rem;
     max-width: 100%;
   }
   .qr-missing {
     display: grid;
     place-content: center;
-    min-height: 8rem;
+    min-height: 6.5rem;
     padding: 0.5rem;
     border: var(--rule) dashed currentColor;
     line-height: 1.35;
@@ -116,7 +115,8 @@ const qrTarget = Astro.site && new URL(`${Astro.url.pathname}#${anchor}`, Astro.
     margin: 0;
     padding: 0;
     border: 0;
-    border-bottom: var(--rule) solid var(--slate);
+    border-block: var(--rule) solid var(--line);
+    background: var(--haze);
   }
   label {
     position: relative;

@@ -1,0 +1,102 @@
+---
+import { getCopy, localPath } from '../../i18n/index.ts';
+import type { Locale } from '../../i18n/locales.ts';
+import { getOffers } from '../../lib/content.ts';
+import { offerPath } from '../../lib/rules.ts';
+import Photo from '../Photo.astro';
+
+/** The first service large, the others in a list beside it. */
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const { home: t, nav } = getCopy(locale);
+// Three fit beside the first. The link below leads to the rest.
+const services = (await getOffers('service')).slice(0, 4);
+---
+
+{
+  services.length > 0 && (
+    <section class="section wrap tone-white" aria-labelledby="services-heading">
+      <div class="top">
+        <h2 id="services-heading">{t.servicesHeading}</h2>
+        <p>{t.servicesIntro}</p>
+      </div>
+      <ul>
+        {services.map((service, i) => (
+          <li>
+            {service.photo && (
+              <Photo name={service.photo} sizes={i === 0 ? '(min-width: 60em) 45vw, 100vw' : '(min-width: 60em) 14rem, 8rem'} />
+            )}
+            <div>
+              <h3>
+                <a href={localPath(locale, offerPath(service))}>{service.name}</a>
+              </h3>
+              <p>{service.summary}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <a class="all" href={localPath(locale, '/services')}>{nav.allServices}</a>
+    </section>
+  )
+}
+
+<style>
+  .top {
+    display: grid;
+    gap: 1rem 5rem;
+    margin-bottom: 2.25rem;
+  }
+  ul {
+    display: grid;
+    gap: 1.75rem 3rem;
+  }
+  li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 1.25rem;
+    align-items: center;
+  }
+  li :global(.photo) {
+    aspect-ratio: 4 / 3;
+  }
+  li:first-child {
+    display: block;
+  }
+  li:first-child :global(.photo) {
+    aspect-ratio: 3 / 2;
+    margin-bottom: 1.1rem;
+  }
+  h3 a {
+    display: inline-block;
+  }
+  h3 a:hover,
+  .all:hover {
+    text-decoration-thickness: 2px;
+  }
+  li p {
+    margin-top: 0.35rem;
+  }
+  .all {
+    display: inline-block;
+    margin-top: 1.75rem;
+    font-weight: var(--weight-medium);
+  }
+  @media (min-width: 60em) {
+    .top {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: end;
+    }
+    ul {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      align-content: space-between;
+    }
+    li:first-child {
+      grid-row: 1 / span 3;
+    }
+    li:first-child h3 {
+      font-size: var(--size-h2);
+    }
+  }
+</style>

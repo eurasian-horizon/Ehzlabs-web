@@ -1,18 +1,30 @@
-# Sample offer from the mockup. Replace with the real service.
+# Draft. Confirm every line, then fill in the [missing facts].
 slug: blockchain-integration
 name: Blockchain integration
 shortName: Blockchain integration
 type: service
 capabilities: [blockchain]
 summary: We connect your records to a tamper-evident history shared between companies.
-doesNot: ["[What this service does not do]"]
+photo: containers
+steps:
+  frame:
+    text: Check whether several companies need one shared history, or whether a database would do.
+    deliverable: a written recommendation
+  prove:
+    text: Connect two parties and a small set of records.
+    deliverable: a working trial
+  build:
+    text: Connect your systems and keep confidential data off the shared record.
+    deliverable: a tested integration
+  handOver:
+    text: Document how to run it, add a company and leave the network.
+    deliverable: a runbook
+doesNot:
+  - Issue tokens or handle investments
+  - Make a false record true once it has been written
+  - Recommend a blockchain where a database is enough
+length: "[weeks]"
+team: "[roles]"
 order: 4
 reviewedOn: "[Date]"
 reviewedBy: "[Reviewer]"
-length: "[weeks]"
-team: "[roles]"
-steps:
-  frame: { text: "[What happens in this step]", deliverable: "[What the client keeps]" }
-  prove: { text: "[What happens in this step]", deliverable: "[What the client keeps]" }
-  build: { text: "[What happens in this step]", deliverable: "[What the client keeps]" }
-  handOver: { text: "[What happens in this step]", deliverable: "[What the client keeps]" }

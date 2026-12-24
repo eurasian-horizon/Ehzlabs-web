@@ -8,10 +8,13 @@ import { getCopy, localPath } from '../i18n/index.ts';
 import { defaultLocale as locale } from '../i18n/locales.ts';
 import Base from '../layouts/Base.astro';
 import { formatDate } from '../lib/format.ts';
+import { known } from '../lib/slots.ts';
 import { retention, site } from '../site.ts';
 
 const t = getCopy(locale).pages.trust;
 const f = t.passportFacts;
+const hosting = known(site.hostingRegion);
+const processors = known(t.processorsText);
 const kilobytes = (bytes: number) => `${(bytes / 1000).toFixed(bytes < 10_000 ? 1 : 0)} KB`;
 const lastAudit: string | null = passport.lastAudit;
 // Measured by `npm run measure`. The page tests fail if these figures stop being true.
@@ -38,24 +41,32 @@ const facts = [
     <div><FactsPanel heading={t.passport} facts={facts} /></div>
   </div>
   <div class="section wrap tone-white prose">
-    <section>
-      <h2>{t.security}</h2>
-      <RuledList items={t.securityItems} />
-    </section>
+    {
+      t.securityItems.some(known) && (
+        <section>
+          <h2>{t.security}</h2>
+          <RuledList items={t.securityItems} />
+        </section>
+      )
+    }
     <section>
       <h2>{t.data}</h2>
-      <p>{t.dataWebsite(retention)}</p>
-      <p>{t.dataCustomers}</p>
+      <p>{t.dataWebsite(known(retention))}</p>
+      {known(t.dataCustomers) && <p>{t.dataCustomers}</p>}
     </section>
-    <section>
-      <h2>{t.processors}</h2>
-      <p>{site.hostingRegion}</p>
-      <p>{t.processorsText}</p>
-    </section>
+    {
+      (hosting ?? processors) && (
+        <section>
+          <h2>{t.processors}</h2>
+          {hosting && <p>{hosting}</p>}
+          {processors && <p>{processors}</p>}
+        </section>
+      )
+    }
     <section id="report-a-vulnerability">
       <h2>{t.report}</h2>
-      <p>{t.reportText(site.securityEmail)}</p>
-      <p>{t.reportTerms}</p>
+      <p>{t.reportText(known(site.securityEmail))}</p>
+      {known(t.reportTerms) && <p>{t.reportTerms}</p>}
     </section>
     <section>
       <h2>{t.accessibility}</h2>

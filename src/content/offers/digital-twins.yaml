@@ -1,15 +1,23 @@
-# Sample offer from the mockup. Replace with the real product.
+# Draft. Confirm every line, then fill in the [missing facts].
 slug: digital-twins
 name: "[Twin product]"
 shortName: Digital twins
 type: product
 capabilities: [digital-twin, ai]
 summary: See how equipment and assets behave before you change them.
-doesNot: ["[What this product does not do]"]
+photo: pipework
+demo: twin
+does:
+  - Models a machine, a line or a site from its design data and sensor readings
+  - Shows the effect of a changed setting before anyone touches the equipment
+  - Compares measured values with the model, so drift stands out
+doesNot:
+  - Replace the control system or its safety functions
+  - Change a setting on your equipment by itself
+  - Give useful answers without measured data to check the model against
+interfaces: "[Interfaces]"
 hosting: "[Region, or your own cloud]"
 version: "[x.y, release date]"
 order: 2
 reviewedOn: "[Date]"
 reviewedBy: "[Reviewer]"
-does: ["[What this product does]"]
-interfaces: "[Interfaces]"

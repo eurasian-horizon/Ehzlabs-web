@@ -7,7 +7,7 @@ import { gzipSync } from 'node:zlib';
 test.skip(!!process.env['BROWSER'], 'The slow connection can only be imitated in Chrome');
 test.describe.configure({ mode: 'serial' });
 
-const pages = ['/', '/products/product-passports', '/portfolio', '/research/prove-origin', '/contact'];
+const pages = ['/', '/products/product-passports', '/portfolio', '/research/prove-origin', '/contact', '/regulations'];
 
 async function slow(page: Page) {
   const session = await page.context().newCDPSession(page);

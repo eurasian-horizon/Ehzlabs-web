@@ -1,55 +1,67 @@
 ---
 import { getCopy, localPath } from '../i18n/index.ts';
 import type { Locale } from '../i18n/locales.ts';
-import { getInsights } from '../lib/content.ts';
+import { getInsights, getMenuOffers } from '../lib/content.ts';
+import { offerPath } from '../lib/rules.ts';
+import { known } from '../lib/slots.ts';
 import { site } from '../site.ts';
+import Logo from './Logo.astro';
 
 interface Props {
   locale: Locale;
 }
 const { locale } = Astro.props;
 const t = getCopy(locale);
-const columns = [
-  [
-    [t.nav.products, '/products'],
-    [t.nav.services, '/services'],
-    [t.nav.research, '/research'],
-    [t.footer.portfolio, '/portfolio'],
-  ],
-  [
-    [t.footer.trustCentre, '/trust'],
-    [t.footer.securityContact, '/trust#report-a-vulnerability'],
-  ],
-  [
-    [t.nav.company, '/company'],
-    [t.pages.contact.title, '/contact'],
-    [t.footer.careers, '/company#careers'],
-    ...((await getInsights()).length > 0 ? ([[t.footer.insights, '/insights']] as const) : []),
-  ],
-  [
-    [t.footer.legalNotice, '/legal'],
-    [t.footer.privacy, '/privacy'],
-    [t.footer.accessibility, '/accessibility'],
-  ],
-] as const;
+const offerLinks = async (type: 'product' | 'service') =>
+  (await getMenuOffers(type)).map((offer) => [offer.shortName ?? offer.name, offerPath(offer)] as const);
+const columns: { heading: string; links: (readonly [string, string])[] }[] = [
+  { heading: t.nav.products, links: [...(await offerLinks('product')), [t.nav.regulations, '/regulations']] },
+  { heading: t.nav.services, links: await offerLinks('service') },
+  {
+    heading: t.nav.company,
+    links: [
+      [site.name, '/company'],
+      [t.nav.research, '/research'],
+      [t.footer.portfolio, '/portfolio'],
+      ...((await getInsights()).length > 0 ? ([[t.footer.insights, '/insights']] as const) : []),
+      ...(known(t.pages.company.careersText) ? ([[t.footer.careers, '/company#careers']] as const) : []),
+      [t.pages.contact.title, '/contact'],
+    ],
+  },
+  {
+    heading: t.footer.legal,
+    links: [
+      [t.nav.trust, '/trust'],
+      [t.footer.securityContact, '/trust#report-a-vulnerability'],
+      [t.footer.legalNotice, '/legal'],
+      [t.footer.privacy, '/privacy'],
+      [t.footer.accessibility, '/accessibility'],
+      [t.footer.photos, '/legal#photographs'],
+    ],
+  },
+];
+const legalName = known(site.legalName);
 ---
 
 <footer class="footer wrap tone-night">
-  <div class="about">
-    <p class="name">{site.name}</p>
+  <div>
+    <p class="name"><Logo />{site.name}</p>
     <p>{t.tagline}</p>
-    <p>{site.legalName}</p>
+    {legalName && <p>{legalName}</p>}
   </div>
   <nav aria-label={t.footerNavigation}>
     {
-      columns.map((links) => (
-        <ul>
-          {links.map(([label, path]) => (
-            <li>
-              <a href={localPath(locale, path)}>{label}</a>
-            </li>
-          ))}
-        </ul>
+      columns.map(({ heading, links }) => (
+        <div>
+          <h2>{heading}</h2>
+          <ul>
+            {links.map(([label, path]) => (
+              <li>
+                <a href={localPath(locale, path)}>{label}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
       ))
     }
   </nav>
@@ -58,18 +70,30 @@ const columns = [
 <style>
   .footer {
     display: grid;
-    gap: 2.5rem;
-    padding-block: 4rem;
-    font-size: 0.9375rem;
+    gap: 2.5rem 4rem;
+    padding-block: 3.5rem 4rem;
+    font-size: var(--size-small);
   }
   .name {
-    font-size: 1.375rem;
-    font-weight: var(--weight-strong);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    font-family: var(--font-head);
+    font-size: 1.4rem;
+    font-weight: var(--weight-display);
+  }
+  .name :global(svg) {
+    outline: 1px solid var(--far);
   }
   nav {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(10.5rem, 100%), 1fr));
     gap: 2rem;
+  }
+  h2 {
+    margin-bottom: 0.6rem;
+    font-size: 1.15rem;
   }
   a {
     display: inline-block;
@@ -79,9 +103,9 @@ const columns = [
   a:hover {
     text-decoration: underline;
   }
-  @media (min-width: 60em) {
+  @media (min-width: 64em) {
     .footer {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 3.2fr);
     }
   }
 </style>

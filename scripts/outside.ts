@@ -17,8 +17,10 @@ await Promise.all(
       (response) => (response.ok ? 'ok' : `status ${response.status}`),
       (error: Error) => error.message,
     );
-    if (result !== 'ok') problems += 1;
-    console.log(`${result}: ${url} (first seen in ${file})`);
+    // Some photo sites refuse every automated visit. That says nothing about the page, so a person has to look.
+    const refused = result === 'status 403' && !new URL(url).hostname.endsWith('.europa.eu');
+    if (result !== 'ok' && !refused) problems += 1;
+    console.log(`${refused ? 'check by hand (refuses automated visits)' : result}: ${url} (first seen in ${file})`);
   }),
 );
 

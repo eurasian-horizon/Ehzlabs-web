@@ -1,10 +1,12 @@
-# Sample topic from the mockup. Replace with the real research.
+# Draft. Confirm every line, then fill in the [missing facts].
 slug: privacy-preserving-analytics
 name: Privacy-preserving analytics
 type: research
 capabilities: [privacy, ai]
 summary: Tests how little data useful analytics needs.
-doesNot: ["[What this research does not cover]"]
+doesNot:
+  - Collecting new personal data
+  - Legal advice on anonymisation
 order: 2
 reviewedOn: "[Date]"
 reviewedBy: "[Reviewer]"

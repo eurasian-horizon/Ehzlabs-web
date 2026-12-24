@@ -1,9 +1,8 @@
 found 0 vulnerabilities
+audited 329 packages in 6s
 
-audited 328 packages in 3s
+329 packages have verified registry signatures
 
-328 packages have verified registry signatures
-
-124 packages have verified attestations
+125 packages have verified attestations
 (use --json --include-attestations to view attestation details)
 

@@ -1,56 +1,66 @@
 ---
+import type { PhotoName } from '../data/photos.ts';
 import { getCopy, localPath } from '../i18n/index.ts';
 import type { Locale } from '../i18n/locales.ts';
-import type { Tone } from '../lib/rules.ts';
+import Photo from './Photo.astro';
 
-/** The coloured top of a page. Slots: default for buttons, "aside" for facts beside the title. */
+/** The top of a page: title and lead on navy, with a photograph beside them if there is one. The slot takes buttons. */
 interface Props {
   title: string;
   locale: Locale;
-  tone?: Tone;
   lead?: string;
-  /** States what kind of offer this is, in words that repeat the colour. */
+  /** What kind of offer this is, or a note about the page. */
   kind?: string;
   /** The section above this page. */
   parent?: { name: string; path: string };
+  photo?: PhotoName | undefined;
+  /** The homepage has the largest title. */
+  size?: 'home' | 'page';
 }
-const { title, locale, tone = 'white', lead, kind, parent } = Astro.props;
-const hasAside = Astro.slots.has('aside');
+const { title, locale, lead, kind, parent, photo, size = 'page' } = Astro.props;
 ---
 
-<section class:list={['page-header', 'wrap', `tone-${tone}`, { split: hasAside }]}>
-  <div>
+<div class:list={['page-header', 'tone-night', size, { split: photo }]}>
+  <div class="inner">
+    <div class="text">
+      {
+        parent && (
+          <nav aria-label={getCopy(locale).pages.breadcrumb}>
+            <ol>
+              <li>
+                <a href={localPath(locale, parent.path)}>{parent.name}</a>
+              </li>
+              <li aria-current="page">{title}</li>
+            </ol>
+          </nav>
+        )
+      }
+      <h1>{title}</h1>
+      {kind && <p class="kind">{kind}</p>}
+      {lead && <p class="lead">{lead}</p>}
+      {Astro.slots.has('default') && <div class="actions"><slot /></div>}
+    </div>
     {
-      parent && (
-        <nav aria-label={getCopy(locale).pages.breadcrumb}>
-          <ol>
-            <li>
-              <a href={localPath(locale, parent.path)}>{parent.name}</a>
-            </li>
-            <li aria-current="page">{title}</li>
-          </ol>
-        </nav>
+      photo && (
+        <div class="picture">
+          <Photo name={photo} sizes="(min-width: 60em) 50vw, 100vw" first />
+          <slot name="on-photo" />
+        </div>
       )
     }
-    {kind && <p class="kind">{kind}</p>}
-    <h1>{title}</h1>
-    {lead && <p class="lead">{lead}</p>}
-    {Astro.slots.has('default') && <div class="actions"><slot /></div>}
   </div>
-  {hasAside && <div class="aside"><slot name="aside" /></div>}
-</section>
+</div>
 
 <style>
   .page-header {
-    display: grid;
-    gap: 2rem 4rem;
-    padding-block: 1.5rem clamp(2.5rem, 2rem + 2vw, 4rem);
+    container-type: inline-size;
   }
-  .page-header > div {
+  .text {
     min-width: 0;
+    padding: clamp(2rem, 1.4rem + 2vw, 3.5rem) max(var(--margin), (100cqi - var(--page)) / 2);
   }
   nav {
-    margin-bottom: 1.75rem;
+    margin-bottom: 1.5rem;
     font-size: var(--size-small);
   }
   ol {
@@ -64,37 +74,56 @@ const hasAside = Astro.slots.has('aside');
   li a {
     display: inline-block;
   }
-  .kind {
-    margin-bottom: 0.75rem;
-  }
-  .tone-night .kind,
-  .tone-dusk .kind {
-    color: var(--weld);
-  }
   h1 {
-    max-width: 15em;
-    text-wrap: balance;
-    font-size: clamp(2.25rem, 1.75rem + 2.6vw, 4.5rem);
+    max-width: 17em;
+    font-size: var(--size-h1);
+    line-height: 1.06;
+  }
+  .home h1 {
+    font-size: var(--size-hero);
+    line-height: 1.02;
+  }
+  .kind {
+    margin-top: 0.9rem;
+    color: var(--weld);
+    font-weight: var(--weight-medium);
   }
   .lead {
-    max-width: 38rem;
-    margin-top: 1.25rem;
-    font-size: clamp(1.125rem, 1.07rem + 0.25vw, 1.25rem);
+    max-width: 36rem;
+    margin-top: 1.1rem;
+    font-size: var(--size-lead);
+    line-height: 1.5;
   }
   .actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
-    margin-top: 1.75rem;
+    margin-top: 1.9rem;
   }
-  @media (min-width: 60em) {
-    .page-header {
-      padding-top: 2.5rem;
+  .picture {
+    position: relative;
+    min-width: 0;
+    height: clamp(14rem, 58cqi, 26rem);
+  }
+  .picture > :global(.photo) {
+    position: absolute;
+    inset: 0;
+  }
+  @container (min-width: 60rem) {
+    .split .inner {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      min-height: 25rem;
     }
-    .split {
-      /* Leave room for both fact columns and the border when the title has space. */
-      grid-template-columns: minmax(0, 1.4fr) minmax(min(25.25rem, 45%), 1fr);
-      align-items: end;
+    .home.split .inner {
+      min-height: 35rem;
+    }
+    .split .text {
+      align-self: center;
+      padding-right: clamp(2rem, 4cqi, 4rem);
+    }
+    .picture {
+      height: auto;
     }
   }
 </style>

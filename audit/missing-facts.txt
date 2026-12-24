@@ -2,85 +2,23 @@
 > eurasian-horizon-website@0.1.0 slots
 > node scripts/slots.ts
 
+Missing in the source
+  src/site.ts: [Legal name, country] [Registration number] [Postal address] [Legal representative] [contact address] [security address] [Year founded] [Team size] [Locations] [response time] [Hosting region and provider] [retention period]
+  src/i18n/en.pages.ts: [Needs legal review: this text is a structure, not final legal wording] [Access control: who can reach customer systems, and how that is reviewed] [Updates: how fast security fixes are applied] [Backups and recovery] [Incident response: who is told, and how fast] [How customer data in products and projects is stored, separated and deleted] [Each sub-processor: name, purpose and region] [Reply time, and the terms under which you may test our systems] [Open roles, or a sentence saying there are none] [VAT number, if the law requires it here] [Name and address, if the law requires it here] [Wording from counsel] [Responsible authority, if the law requires it here]
+  src/content/offers/ai-engineering.yaml: [weeks] [roles] [Date] [Reviewer]
+  src/content/offers/blockchain-integration.yaml: [weeks] [roles] [Date] [Reviewer]
+  src/content/offers/decentralised-traceability.yaml: [Date] [Reviewer]
+  src/content/offers/digital-twins.yaml: [Twin product] [Interfaces] [Region, or your own cloud] [x.y, release date] [Date] [Reviewer]
+  src/content/offers/privacy-engineering.yaml: [weeks] [roles] [Date] [Reviewer]
+  src/content/offers/privacy-preserving-analytics.yaml: [Date] [Reviewer]
+  src/content/offers/product-passports.yaml: [Passport product] [Product groups covered today] [REST API, CSV, ERP] [Region, or your own cloud] [x.y, release date] [Date] [Reviewer]
+  src/content/offers/security-review.yaml: [weeks] [roles] [Date] [Reviewer]
+  src/content/offers/verifiable-ai.yaml: [Date] [Reviewer]
+  src/content/projects/minimal-data.yaml: [start] [end] [Coordinator] [Partner] [country] [role] [Funder] [grant no.] [Date] [Dataset] [What did not work, or what is still open]
+  src/content/projects/prove-origin.yaml: [start] [end] [Coordinator] [Partner] [country] [role] [Funder] [grant no.] [Date] [Paper or repository] [What did not work, or what is still open]
+  src/content/projects/trace-answers.yaml: [start] [end] [Coordinator] [Partner] [country] [role] [Internal] [Date] [Prototype] [What did not work, or what is still open]
 Visible on built pages
-  [Legal name, country]: /404, /accessibility and 48 more
-  [Needs legal review: this text is a structure, not final legal wording]: /accessibility, /legal and 1 more
-  [contact address]: /accessibility, /contact and 2 more
-  [Responsible authority, if the law requires it here]: /accessibility
-  [Year founded]: /company
-  [Team size]: /company
-  [Locations]: /company, /contact
-  [Open roles, or a sentence saying there are none]: /company
-  [response time]: /contact, /contact/sent and 1 more
-  [retention period]: /contact, / and 11 more
-  [Enquiry storage needed: this form does not send yet]: /contact, / and 9 more
-  [security address]: /contact, /products/digital-twins and 2 more
-  [QR code: needs the site address]: /
-  [Funder]: /, /research/minimal-data and 1 more
-  [grant no.]: /, /research/minimal-data and 1 more
-  [Paper or repository]: /, /research/prove-origin
-  [Internal]: /, /research/trace-answers
-  [Prototype]: /, /research/trace-answers
-  [Dataset]: /, /research/minimal-data
-  [Postal address]: /legal
-  [Legal representative]: /legal
-  [Registration number]: /legal
-  [VAT number, if the law requires it here]: /legal
-  [Name and address, if the law requires it here]: /legal
-  [Wording from counsel]: /legal
-  [Twin product]: /portfolio/ai, /portfolio/available/ai and 6 more
-  [Passport product]: /portfolio/available/dpp, /portfolio/available and 6 more
-  [Legal basis for answering enquiries]: /privacy
-  [People and companies that can read enquiries]: /privacy
-  [Hosting region and provider]: /privacy, /trust
-  [What the hosting provider logs, and for how long]: /privacy
-  [Rights of access, correction, deletion and objection, and how to use them]: /privacy
-  [Responsible data protection authority]: /privacy
-  [x.y, release date]: /products/digital-twins, /products/product-passports
-  [Region, or your own cloud]: /products/digital-twins, /products/product-passports
-  [Price from: to be confirmed]: /products/digital-twins, /products/product-passports and 4 more
-  [Interfaces]: /products/digital-twins
-  [Date]: /products/digital-twins, /products/product-passports and 7 more
-  [Reviewer]: /products/digital-twins, /products/product-passports and 4 more
-  [What this product does]: /products/digital-twins
-  [What this product does not do]: /products/digital-twins
-  [REST API, CSV, ERP]: /products/product-passports
-  [Product groups covered today]: /products/product-passports
-  [What this research does not cover]: /research
-  [start]: /research/minimal-data, /research/prove-origin and 1 more
-  [end]: /research/minimal-data, /research/prove-origin and 1 more
-  [Two or three plain sentences: the problem, the method, and what would count as a useful answer.]: /research/minimal-data, /research/prove-origin and 1 more
-  [Access]: /research/minimal-data, /research/prove-origin and 1 more
-  [What did not work, or what is still open]: /research/minimal-data, /research/prove-origin and 1 more
-  [Coordinator]: /research/minimal-data, /research/prove-origin and 1 more
-  [Partner]: /research/minimal-data, /research/prove-origin and 1 more
-  [country]: /research/minimal-data, /research/prove-origin and 1 more
-  [role]: /research/minimal-data, /research/prove-origin and 1 more
-  [weeks]: /services/ai-engineering, /services/blockchain-integration and 2 more
-  [roles]: /services/ai-engineering, /services/blockchain-integration and 2 more
-  [What this service does not do]: /services/ai-engineering, /services/blockchain-integration and 2 more
-  [What happens in this step]: /services/blockchain-integration, /services/privacy-engineering and 1 more
-  [What the client keeps]: /services/blockchain-integration, /services/privacy-engineering and 1 more
-  [Date of the first outside audit]: /trust
-  [Access control: who can reach customer systems, and how that is reviewed]: /trust
-  [Updates: how fast security fixes are applied]: /trust
-  [Backups and recovery]: /trust
-  [Incident response: who is told, and how fast]: /trust
-  [How customer data in products and projects is stored, separated and deleted]: /trust
-  [Each sub-processor: name, purpose and region]: /trust
-  [Reply time, and the terms under which you may test our systems]: /trust
-Waiting in content
-  src/content/offers/ai-engineering.yaml: [What this service does not do] [Date] [Reviewer] [weeks] [roles]
-  src/content/offers/blockchain-integration.yaml: [What this service does not do] [Date] [Reviewer] [weeks] [roles] [What happens in this step] [What the client keeps]
-  src/content/offers/decentralised-traceability.yaml: [What this research does not cover] [Date] [Reviewer]
-  src/content/offers/digital-twins.yaml: [Twin product] [What this product does not do] [Region, or your own cloud] [x.y, release date] [Date] [Reviewer] [What this product does] [Interfaces]
-  src/content/offers/privacy-engineering.yaml: [What this service does not do] [Date] [Reviewer] [weeks] [roles] [What happens in this step] [What the client keeps]
-  src/content/offers/privacy-preserving-analytics.yaml: [What this research does not cover] [Date] [Reviewer]
-  src/content/offers/product-passports.yaml: [Passport product] [Region, or your own cloud] [x.y, release date] [Date] [Reviewer] [Product groups covered today] [REST API, CSV, ERP]
-  src/content/offers/security-review.yaml: [What this service does not do] [Date] [Reviewer] [weeks] [roles] [What happens in this step] [What the client keeps]
-  src/content/offers/verifiable-ai.yaml: [What this research does not cover] [Date] [Reviewer]
-  src/content/projects/minimal-data.yaml: [start] [end] [Coordinator] [Partner] [country] [role] [Funder] [grant no.] [Date] [Dataset] [Two or three plain sentences: the problem, the method, and what would count as a useful answer.] [What did not work, or what is still open]
-  src/content/projects/prove-origin.yaml: [start] [end] [Coordinator] [Partner] [country] [role] [Funder] [grant no.] [Date] [Paper or repository] [Two or three plain sentences: the problem, the method, and what would count as a useful answer.] [What did not work, or what is still open]
-  src/content/projects/trace-answers.yaml: [start] [end] [Coordinator] [Partner] [country] [role] [Internal] [Date] [Prototype] [Two or three plain sentences: the problem, the method, and what would count as a useful answer.] [What did not work, or what is still open]
+  /legal: [Needs legal review: this text is a structure, not final legal wording] [Legal name, country] [Postal address] [Legal representative] [Registration number] [contact address] [VAT number, if the law requires it here] [Name and address, if the law requires it here] [Wording from counsel]
+  /privacy: [Needs legal review: this text is a structure, not final legal wording] [Legal name, country] [contact address] [retention period] [Legal basis for answering enquiries] [People and companies that can read enquiries] [Hosting region and provider] [What the hosting provider logs, and for how long] [Rights of access, correction, deletion and objection, and how to use them] [Responsible data protection authority]
 
-Not ready to launch: 66 missing facts are visible.
+Not ready to launch: 111 gaps to fill.

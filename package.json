@@ -15,7 +15,8 @@
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@axe-core/playwright": "4.14.1",
-    "@fontsource-variable/geologica": "5.3.1",
+    "@fontsource-variable/sofia-sans": "5.3.1",
+    "@fontsource-variable/sofia-sans-semi-condensed": "5.3.1",
     "@playwright/test": "1.66.1",
     "@types/node": "26.6.12",
     "@types/qrcode": "1.5.6",
@@ -27,7 +28,7 @@
     "build": "astro build",
     "preview": "node server/index.ts",
     "check": "astro check",
-    "test:rules": "node --test tests/content-rules.test.ts tests/enquiries.test.ts tests/operations.test.ts",
+    "test:rules": "node --test tests/content-rules.test.ts tests/enquiries.test.ts tests/operations.test.ts tests/pump.test.ts tests/slots.test.ts",
     "test:proxy": "node --test tests/proxy.test.ts",
     "test:pages": "npm run build:tests && node --test tests/built-pages.test.ts && playwright test",
     "slots": "node scripts/slots.ts",

@@ -1,10 +1,10 @@
 ---
-import { getCopy } from '../i18n/index.ts';
+import { getCopy, localPath } from '../i18n/index.ts';
 import type { Locale } from '../i18n/locales.ts';
 import { getRules } from '../lib/content.ts';
-import { formatDate } from '../lib/format.ts';
+import RuleList from './RuleList.astro';
 
-/** Dated rules for one offer, each with its official source and the day it was checked. */
+/** The dates that matter to one offer. */
 interface Props {
   offer: string;
   locale: Locale;
@@ -18,59 +18,22 @@ const rules = await getRules(offer);
   rules.length > 0 && (
     <section class="section wrap tone-haze" aria-labelledby="rules-heading">
       <h2 id="rules-heading">{t.heading}</h2>
-      <ul>
-        {rules.map((rule) => (
-          <li>
-            <p class="date">
-              {formatDate(rule.date, locale)}
-              {rule.planned && <span>{t.planned}</span>}
-            </p>
-            <div>
-              <p>{rule.rule}</p>
-              <p class="source">
-                {t.source}: <a href={rule.sourceUrl}>{rule.sourceName}</a>, {t.checked(formatDate(rule.checkedOn, locale))}
-              </p>
-            </div>
-          </li>
-        ))}
-      </ul>
-      <p class="note">{t.note}</p>
+      <RuleList rules={rules} locale={locale} />
+      <p class="note">
+        {t.note} <a href={localPath(locale, '/regulations')}>{t.all}</a>
+      </p>
     </section>
   )
 }
 
 <style>
   h2 {
-    margin-bottom: 2rem;
-  }
-  li {
-    display: grid;
-    gap: 0.35rem 2rem;
-    padding-block: 1.1rem;
-    border-top: var(--rule) solid var(--slate);
-  }
-  li p {
-    max-width: 48rem;
-  }
-  .date {
-    font-weight: var(--weight-strong);
-  }
-  .date span {
-    display: block;
-    font-weight: var(--weight-body);
-  }
-  .source,
-  .note {
-    font-size: var(--size-small);
+    margin-bottom: 1.5rem;
   }
   .note {
-    padding-top: 1.1rem;
-    border-top: var(--rule) solid var(--slate);
     max-width: none;
-  }
-  @media (min-width: 48em) {
-    li {
-      grid-template-columns: 13rem minmax(0, 1fr);
-    }
+    padding-top: 1.1rem;
+    border-top: var(--rule) solid var(--line);
+    font-size: var(--size-small);
   }
 </style>

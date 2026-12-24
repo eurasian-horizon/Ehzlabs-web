@@ -3,10 +3,11 @@ import PageHeader from '../../components/PageHeader.astro';
 import { getCopy, localPath } from '../../i18n/index.ts';
 import { defaultLocale as locale } from '../../i18n/locales.ts';
 import Base from '../../layouts/Base.astro';
+import { known } from '../../lib/slots.ts';
 import { site } from '../../site.ts';
 
 const t = getCopy(locale).pages.contact;
-const text = t.sentText(site.responseTime);
+const text = t.sentText(known(site.responseTime));
 ---
 
 <Base title={t.sentTitle} description={text} locale={locale} noindex>

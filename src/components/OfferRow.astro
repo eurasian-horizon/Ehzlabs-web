@@ -3,9 +3,10 @@ import type { Offer } from '../content/schemas.ts';
 import { localPath } from '../i18n/index.ts';
 import type { Locale } from '../i18n/locales.ts';
 import { offerPath } from '../lib/rules.ts';
+import Photo from './Photo.astro';
 import ReadinessMarker from './ReadinessMarker.astro';
 
-/** One offer in a list: name, summary, readiness. Place inside a ul. */
+/** One offer in a list: picture, name, summary, readiness. Place inside a ul. */
 interface Props {
   offer: Offer;
   locale: Locale;
@@ -14,30 +15,37 @@ const { offer, locale } = Astro.props;
 ---
 
 <li class="row">
-  <a href={localPath(locale, offerPath(offer))}>{offer.name}</a>
-  <p>{offer.summary}</p>
-  <ReadinessMarker offer={offer} locale={locale} />
+  {offer.photo && <Photo name={offer.photo} sizes="(min-width: 60em) 40vw, 100vw" />}
+  <div>
+    <h2><a href={localPath(locale, offerPath(offer))}>{offer.name}</a></h2>
+    <p>{offer.summary}</p>
+    <ReadinessMarker offer={offer} locale={locale} />
+  </div>
 </li>
 
 <style>
   .row {
     display: grid;
-    gap: 0.4rem 2rem;
-    padding-block: 1.2rem;
-    border-bottom: var(--rule) solid var(--line);
+    gap: 1.25rem 3.5rem;
   }
-  a {
-    font-size: 1.25rem;
-    font-weight: var(--weight-strong);
-    text-decoration-thickness: 1px;
+  .row :global(.photo) {
+    aspect-ratio: 16 / 9;
   }
-  a:hover {
+  .row > div {
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: 0.75rem;
+  }
+  h2 a {
+    display: inline-block;
+  }
+  h2 a:hover {
     text-decoration-thickness: 2px;
   }
   @media (min-width: 60em) {
-    .row {
-      grid-template-columns: minmax(0, 1.2fr) minmax(0, 2fr) 11rem;
-      align-items: baseline;
+    .row:has(:global(.photo)) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 </style>

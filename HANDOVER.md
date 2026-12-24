@@ -1,6 +1,6 @@
 # Handover
 
-State after Prompt 3 of 3 and a second review by Codex, 24 December 2026. Every page is built, reviewed and hardened. The site cannot launch yet: 66 facts are missing, the enquiry form is switched off, and the legal pages need a lawyer.
+State after the redesign, 24 December 2026. Every page is built and tested. The two reviews were done before the redesign. The site cannot launch yet: 111 gaps are still marked, the enquiry form is switched off, and the legal pages need a lawyer.
 
 - **LAUNCH.md:** go or no-go, blockers with owners, runbook, every missing fact.
 - **audit/REPORT.md:** checks run and not run, security findings, weak claims, threat model.
@@ -50,12 +50,12 @@ Only English exists. No translation was supplied. Pages select `defaultLocale`. 
 | `npm run build` | Production build: pages in `dist/client`, server in `dist/server`. Fails on invalid content |
 | `npm start` or `npm run preview` | Runs the production build with its security headers. `HOST` and `PORT` set the address |
 | `npm run check` | Type check |
-| `npm run test:rules` | Tests of the content rules and the enquiry code |
+| `npm run test:rules` | Tests of the content rules, the enquiry code, the pump model and the launch check |
 | `npm run build:tests` | Builds the draft in `dist`, the configured site in `dist-passport` and test entries in `dist-fixtures` |
 | `npm run test:pages` | Builds all three, checks their files and runs Chrome tests. Saves pictures to `screenshots/` |
 | `npm run test:proxy` | Uses Docker Compose, a local certificate and two clients to test Caddy and the message limit |
 | `npm test` | Rules and pages. Run the Docker test separately |
-| `npm run slots` | Lists every open slot. Build first |
+| `npm run slots` | Lists every missing fact, in the source and on the pages. Build first |
 | `npm run measure` | Measures `dist-passport` with Chrome and writes `src/data/site-passport.json`. Run `npm run build:passport` first and rebuild after |
 | `npm run social` | Draws the four social images in `public/social/` |
 | `npm run check:outside` | Checks links to other websites and the age of regulation dates |
@@ -84,7 +84,10 @@ With Docker, use `.env`. Each file is named `YYYY-MM-DD.expires-YYYY-MM-DD.jsonl
 | `src/data/sample-passport.ts` | Fictional passport values and who may read them |
 | `src/content/schemas.ts`, `src/content.config.ts` | Schemas and wording rules |
 | `src/lib/content.ts` | The only way pages read content |
-| `src/lib/rules.ts` | `toneOf`, `offerPath`, `canBuy`, `mayPublish`, `bandLimit` |
+| `src/lib/rules.ts` | `toneOf`, `offerPath`, `canBuy`, `mayPublish`, `confirmedDeadline` |
+| `src/lib/slots.ts` | Finds [missing facts], so pages can leave them out and the launch check can list them |
+| `src/lib/pump.ts` | The pump laws behind the twin example |
+| `src/data/photos.ts`, `src/assets/photos/` | Photographs, their descriptions, authors and licences |
 | `src/lib/enquiries.ts`, `enquiry-server.ts` | Form checks, message limit, storage |
 | `src/lib/article-html.ts` | Rejects scripts and outside pictures. Articles can show code samples and local pictures |
 | `server/index.ts`, `headers.ts`, `storage.ts` | Starts the site, adds the security headers, deletes old enquiries |
@@ -101,23 +104,28 @@ With Docker, use `.env`. Each file is named `YYYY-MM-DD.expires-YYYY-MM-DD.jsonl
 
 ## Design system
 
-- **Colour:** `--night` products and text, `--dusk` services, `--far` research, `--weld` sky and accent, `--haze` quiet sections, `--madder` restricted fields and errors, `--slate` secondary text on white, `--line`, `--white`.
-- **Surfaces:** `tone-weld`, `tone-haze`, `tone-white`, `tone-night`, `tone-dusk`, `tone-far` set background, text, button and focus colours for everything inside. For an offer use `toneOf[offer.type]`.
+- **Colour:** `--night` text, page tops and footer, `--weld` the deadline band, main buttons on navy and small marks, `--haze` quiet sections, `--dusk` and `--far` readiness markers only, `--chart-1` and `--chart-2` chart lines, `--madder` restricted fields and errors, `--slate` secondary text on white, `--line`, `--white`.
+- **Surfaces:** `tone-weld`, `tone-haze`, `tone-white`, `tone-night`, `tone-dusk`, `tone-far` set background, text, button and focus colours for everything inside. `toneOf[offer.type]` gives the colour of a readiness marker.
 - **Type, space and shape:** see `tokens.css`. `wrap` adds side margins, `section` vertical space.
-- **Breakpoints:** 48em, 60em, 68.75em (full navigation).
-- The hero splits at 58rem of content width. Passport rows split at 25rem. Facts need 22rem inside their 3rem of padding.
+- **Breakpoints:** 48em, 60em, 64em (full navigation).
+- A page top with a photograph splits at 60rem. The pump model splits at 52rem, passport rows at 25rem and facts at 22rem.
 - The header lists routes with an enquiry form in `withForm`. Update it when adding a form to a new route. The built page tests check both links against the rendered form.
 
 ### Components from Prompt 1
 
-`Base`, `Header`, `Footer`, `Button`, `OfferRow`, `ReadinessMarker`, `PassportRecord` (one per page), `QrCode`, `FormField`, `LanguageSwitch`, and the homepage sections in `components/home/`. Changes since then: `Base` adds canonical address, social image and structured data; `Button` has a `quiet` class; `FormField` takes `value` and `autofocus`.
+`Base`, `Header`, `Footer`, `Button`, `OfferRow`, `ReadinessMarker`, `PassportRecord` (one per page), `QrCode`, `FormField`, `LanguageSwitch`. The homepage parts are in `components/home/`: `Tag`, `Deadlines`, `Services`, `ResearchQuestions`. Changes since then: `Base` adds canonical address, social image and structured data; `Button` has a `quiet` class; `FormField` takes `value` and `autofocus`.
 
 ### New components
 
 | Component | Props | Used for |
 | --- | --- | --- |
-| `PageHeader` | `title`, `locale`, `tone?`, `lead?`, `kind?`, `parent?`, slot `aside` | The h1 block and breadcrumb of every inner page |
-| `FactsPanel` | `facts[] {label, value}`, `heading` | Offer facts, site passport, company, contact. Skips facts without a value |
+| `PageHeader` | `title`, `locale`, `lead?`, `kind?`, `parent?`, `photo?`, `size?`, slot `on-photo` | The h1 block of every page, with a photograph if there is one |
+| `Photo` | `name`, `sizes`, `first?` | A photograph from `photos.ts`, in several sizes. Not on `/enquiry`, which runs on the server |
+| `DemoSection` | `demo`, `heading`, `text`, `tone?`, `locale` | The sample passport or the pump model beside its explanation. One of each per page |
+| `PumpModel` | `locale` | The twin example. `pump-chart.ts` draws, `pump-model.ts` reacts |
+| `ProjectSteps` | `steps`, `locale` | The four steps of a service |
+| `RuleList` | `rules[]`, `locale` | Dated rules with sources, on offer pages and `/regulations` |
+| `FactsPanel` | `facts[] {label, value}`, `heading`, `showGaps?` | Offer facts, site passport, company, contact. Leaves out missing facts, except with `showGaps` |
 | `RuledList` | `items[]` | Does, does not, what did not work |
 | `RuleDates` | `offer`, `locale` | Regulation dates for one offer, with source and checked date |
 | `EuFunding` | `funding`, `locale` | EU emblem, funding statement and disclaimer |
@@ -131,8 +139,8 @@ With Docker, use `.env`. Each file is named `YYYY-MM-DD.expires-YYYY-MM-DD.jsonl
 
 A missing fact is written in quotes and square brackets, for example `"[Date]"`. Unknown fields fail the build.
 
-- **offer, all types:** `slug`, `name`, `shortName?`, `type`, `readiness` (filled in from type), `capabilities[]`, `summary` (140 characters at most), `doesNot[]`, `evidence?`, `order`, `reviewedOn`, `reviewedBy`.
-- **product adds:** `does[]`, `interfaces?`, `sample?`, `priceFrom?`, `hosting?`, `version?`.
+- **offer, all types:** `slug`, `name`, `shortName?`, `type`, `readiness` (filled in from type), `capabilities[]`, `summary` (140 characters at most), `doesNot[]`, `photo?` (a name from `photos.ts`), `evidence?`, `order`, `reviewedOn`, `reviewedBy`.
+- **product adds:** `does[]`, `interfaces?`, `demo?` (`passport` or `twin`), `priceFrom?`, `hosting?`, `version?`.
 - **service adds:** `length?`, `team?`, `steps {frame, prove, build, handOver}` each with `text` and `deliverable`, `priceFrom?`, `hosting?`.
 - **project:** `slug`, `offer`, `question`, `method`, `dates {start, end}`, `partners[]`, `noOutsideFunding?: true`, `funder?`, `grantNumber?`, `fundingNote?`, `euFunding? {statement, disclaimer}`, `didNotWork[]`, `outputs[] {title, date?, access?, url?}`, `order`.
 - **rule:** `rule`, `date`, `planned`, `sourceUrl`, `sourceName`, `checkedOn`, `published`, `offers[]`.
@@ -154,11 +162,15 @@ The build stops when:
 
 The claim check covers displayed offer fields, including steps and lists. It skips `doesNot` because it is a denial. Projects, proofs, insights and rules cannot carry evidence. They cannot make these claims. Quoted legal wording in a rule is exempt. `getProofs` returns only results with permission to publish.
 
-Use `noOutsideFunding: true` only after confirmation. Omit it when funding is unknown. The project page shows `[Funding]` if no details are supplied.
+Use `noOutsideFunding: true` only after confirmation. Omit it when funding is unknown. The project page then says nothing about funding, and `npm run slots` lists the gap.
 
-Use real calendar dates. Quote years and mark years and quarters as planned. The homepage omits the battery task and its source when the rule is unpublished or planned. Keep its entry and set `published: false` to withdraw it.
+Use real calendar dates. Quote years and mark years and quarters as planned. The homepage shows the next three fixed dates, counted from the day of the build, so rebuild after a date has passed. Set `published: false` to withdraw a rule. The answers about the battery passport on `/regulations` are in `en.pages.ts`, with their source and the day they were checked.
 
 An ordinary live build reports missing review dates and names on all offers, including research. Available products also need a version and price. Drafts and fixtures can keep their slots.
+
+## Photographs
+
+To add one, save a JPEG up to 2200 pixels wide in `src/assets/photos/` and describe it in `src/data/photos.ts` with author, source and licence. The build makes the smaller sizes. `/legal` lists the credit. Three pictures come from sites that offered only about 1000 pixels: `pipework`, `circuit` and `rolling-mill`. Replace them with the company's own photographs when it has some.
 
 ## Facts that could not be verified
 

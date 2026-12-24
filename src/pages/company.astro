@@ -2,10 +2,12 @@
 import Button from '../components/Button.astro';
 import FactsPanel from '../components/FactsPanel.astro';
 import PageHeader from '../components/PageHeader.astro';
+import Pieces from '../components/Pieces.astro';
 import { getCopy, localPath } from '../i18n/index.ts';
 import { defaultLocale as locale } from '../i18n/locales.ts';
 import Base from '../layouts/Base.astro';
 import { toneOf, type Tone } from '../lib/rules.ts';
+import { known } from '../lib/slots.ts';
 import { site } from '../site.ts';
 
 const { footer, pages } = getCopy(locale);
@@ -20,14 +22,14 @@ const toneFor = (type: string): Tone => toneOf[type as keyof typeof toneOf];
 ---
 
 <Base title={t.title} description={t.lead} locale={locale}>
-  <PageHeader title={t.title} lead={t.lead} locale={locale}>
+  <PageHeader title={t.title} lead={t.lead} photo="border-line" locale={locale}>
     <Button href={localPath(locale, '/portfolio')}>{footer.portfolio}</Button>
-    <FactsPanel slot="aside" heading={t.facts.heading} facts={facts} />
   </PageHeader>
-  <div class="section wrap tone-haze prose">
+  <div class="section wrap tone-white columns">
     <section>
       <h2>{t.purpose}</h2>
       <p>{t.purposeText}</p>
+      <div class="facts-panel"><FactsPanel heading={t.facts.heading} facts={facts} /></div>
     </section>
     <section>
       <h2>{t.labels}</h2>
@@ -44,15 +46,23 @@ const toneFor = (type: string): Tone => toneOf[type as keyof typeof toneOf];
       </dl>
     </section>
   </div>
-  <div class="section wrap tone-white prose">
-    <section id="careers">
-      <h2>{t.careers}</h2>
-      <p>{t.careersText}</p>
-    </section>
-  </div>
+  <Pieces locale={locale} />
+  {
+    known(t.careersText) && (
+      <div class="section wrap tone-white prose">
+        <section id="careers">
+          <h2>{t.careers}</h2>
+          <p>{t.careersText}</p>
+        </section>
+      </div>
+    )
+  }
 </Base>
 
 <style>
+  .facts-panel {
+    margin-top: 1.75rem;
+  }
   dl {
     display: grid;
     gap: 1rem;

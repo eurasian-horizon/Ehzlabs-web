@@ -1,4 +1,4 @@
-**No-go.** Checked on 24 December 2026. 66 missing facts are visible on public pages, and nothing has been deployed.
+**No-go.** Checked on 24 December 2026. 111 gaps are still marked (some facts are counted more than once), and nothing has been deployed.
 
 # Launch
 
@@ -8,9 +8,9 @@ The code passes its checks. What is missing is content, decisions and a server. 
 
 | # | Blocker | Owner |
 | --- | --- | --- |
-| 1 | 66 missing facts, listed at the end of this file. The release check stops while any is visible | See the list |
-| 2 | Confirm that both products can be bought today. The site says "Available now". If not, set `readiness: planned` in the product file. The homepage then leaves the product out of "Products, ready now", so decide what that band should say | Company owner |
-| 3 | Confirm claims that have no brackets: what the passport product does and does not do, the four AI engineering steps, all offer summaries, the three research questions. Then enter the reviewer and date on each offer | Product and service owner, research lead |
+| 1 | Missing facts, listed at the end of this file. Most pages leave them out, but the release check stops while any is in the source | See the list |
+| 2 | Confirm that both products can be bought today. The site says "Available now". If not, set `readiness: planned` in the product file. Menus then leave the product out, and its page says "Not on sale yet" | Company owner |
+| 3 | Confirm the draft wording in `src/content`: what each product and service does and does not do, the four steps of each service, and the three research projects. The company has not approved any of it. Then enter the reviewer and date on each offer | Product and service owner, research lead |
 | 4 | Name the engineer who reads enquiries and replies in the stated time. Nobody is notified of a new message: someone must look every working day, or a notification must be built | Company owner |
 | 5 | Decide how many days enquiries are kept (`ENQUIRY_RETENTION_DAYS`, at least two whole days) | Company owner, lawyer |
 | 6 | Review the legal, privacy and accessibility pages | Lawyer |
@@ -18,6 +18,7 @@ The code passes its checks. What is missing is content, decisions and a server. 
 | 8 | Protect the main branch on GitHub and require the CI jobs, see step 1 | Engineer |
 | 9 | Test with a screen reader and by hand. Commands are in `audit/REPORT.md` | Engineer |
 | 10 | Publish the security address, so that `security.txt` is written | Company owner |
+| 11 | Approve or replace the provisional logo in `src/components/Logo.astro` and `public/favicon.svg`. Then run `npm run social` | Company owner |
 
 ## Runbook
 
@@ -27,7 +28,7 @@ These steps suit one Linux server with Docker. They were tested on a Mac with a 
 
 The code is in the private repository `elixirlabs-dev/Eurasian-web`. CI runs on every push. Protect the main branch and require `code`, `pages`, `proxy` and `other-browsers`.
 
-Set two GitHub Actions repository variables. Use `SITE_URL` for the full HTTPS origin without a path. Use `ENQUIRY_RETENTION_DAYS` for the agreed whole number of days, at least two. Match the deployment settings. Start CI by hand before launch. The `missing-facts` job validates both variables, sets `SITE_LIVE=true`, builds and checks the pages for slots. The draft tests have separate settings.
+Set two GitHub Actions repository variables. Use `SITE_URL` for the full HTTPS origin without a path. Use `ENQUIRY_RETENTION_DAYS` for the agreed whole number of days, at least two. Match the deployment settings. Start CI by hand before launch. The `missing-facts` job validates both variables, sets `SITE_LIVE=true`, builds, and checks the source and the pages for slots. The draft tests have separate settings.
 
 Run `npm run build:passport && npm run measure && npm run test:pages` with Chrome. Review the new figures in `src/data/site-passport.json`. Run `npm run test:proxy` with Docker Compose to check both client addresses and the forwarded headers.
 
@@ -68,7 +69,7 @@ rehearse up -d --no-build --wait
 
 ### 5. Launch
 
-On the production host, set `SITE_HOST` to the real domain, `SITE_LIVE=true`, the agreed retention and a new `VERSION`. Every live Astro build checks all offer reviews and the version and price of each available product. Docker also stops on visible slots.
+On the production host, set `SITE_HOST` to the real domain, `SITE_LIVE=true`, the agreed retention and a new `VERSION`. Every live Astro build checks all offer reviews and the version and price of each available product. Docker also stops on any missing fact.
 
 ```sh
 docker compose build site
@@ -161,95 +162,17 @@ Browsers will remember for one year that this domain uses HTTPS only. Add `inclu
 
 ## Every missing fact
 
-Raw output, with the source files: `audit/missing-facts.txt`. Repeat with `npm run build && npm run slots`.
+Raw output, with the source files: `audit/missing-facts.txt`. Repeat with `npm run build && npm run slots`. Only `/legal` and `/privacy` show gaps to visitors. Other pages leave the fact out until it is filled in.
 
-### Company owner (11)
-
-| Missing fact | Where it shows |
-| --- | --- |
-| [Legal name, country] | /404, /accessibility and 48 more |
-| [contact address] | /accessibility, /contact and 2 more |
-| [Year founded] | /company |
-| [Team size] | /company |
-| [Locations] | /company, /contact |
-| [Open roles, or a sentence saying there are none] | /company |
-| [response time] | /contact, /contact/sent and 1 more |
-| [security address] | /contact, /products/digital-twins and 2 more |
-| [Postal address] | /legal |
-| [Legal representative] | /legal |
-| [Registration number] | /legal |
-
-### Product and service owner (17)
-
-| Missing fact | Where it shows |
-| --- | --- |
-| [Twin product] | /portfolio/ai, /portfolio/available/ai and 6 more |
-| [Passport product] | /portfolio/available/dpp, /portfolio/available and 6 more |
-| [x.y, release date] | /products/digital-twins, /products/product-passports |
-| [Region, or your own cloud] | /products/digital-twins, /products/product-passports |
-| [Price from: to be confirmed] | /products/digital-twins, /products/product-passports and 4 more |
-| [Interfaces] | /products/digital-twins |
-| [Date] | /products/digital-twins, /products/product-passports and 7 more |
-| [Reviewer] | /products/digital-twins, /products/product-passports and 4 more |
-| [What this product does] | /products/digital-twins |
-| [What this product does not do] | /products/digital-twins |
-| [REST API, CSV, ERP] | /products/product-passports |
-| [Product groups covered today] | /products/product-passports |
-| [weeks] | /services/ai-engineering, /services/blockchain-integration and 2 more |
-| [roles] | /services/ai-engineering, /services/blockchain-integration and 2 more |
-| [What this service does not do] | /services/ai-engineering, /services/blockchain-integration and 2 more |
-| [What happens in this step] | /services/blockchain-integration, /services/privacy-engineering and 1 more |
-| [What the client keeps] | /services/blockchain-integration, /services/privacy-engineering and 1 more |
-
-### Research lead (16)
-
-| Missing fact | Where it shows |
-| --- | --- |
-| [Funder] | /, /research/minimal-data and 1 more |
-| [grant no.] | /, /research/minimal-data and 1 more |
-| [Paper or repository] | /, /research/prove-origin |
-| [Internal] | /, /research/trace-answers |
-| [Prototype] | /, /research/trace-answers |
-| [Dataset] | /, /research/minimal-data |
-| [What this research does not cover] | /research |
-| [start] | /research/minimal-data, /research/prove-origin and 1 more |
-| [end] | /research/minimal-data, /research/prove-origin and 1 more |
-| [Two or three plain sentences: the problem, the method, and what would count as a useful answer.] | /research/minimal-data, /research/prove-origin and 1 more |
-| [Access] | /research/minimal-data, /research/prove-origin and 1 more |
-| [What did not work, or what is still open] | /research/minimal-data, /research/prove-origin and 1 more |
-| [Coordinator] | /research/minimal-data, /research/prove-origin and 1 more |
-| [Partner] | /research/minimal-data, /research/prove-origin and 1 more |
-| [country] | /research/minimal-data, /research/prove-origin and 1 more |
-| [role] | /research/minimal-data, /research/prove-origin and 1 more |
-
-### Engineer (13)
-
-| Missing fact | Where it shows |
-| --- | --- |
-| [retention period] | /contact, / and 11 more |
-| [Enquiry storage needed: this form does not send yet] | /contact, / and 9 more |
-| [QR code: needs the site address] | / |
-| [Hosting region and provider] | /privacy, /trust |
-| [What the hosting provider logs, and for how long] | /privacy |
-| [Date of the first outside audit] | /trust |
-| [Access control: who can reach customer systems, and how that is reviewed] | /trust |
-| [Updates: how fast security fixes are applied] | /trust |
-| [Backups and recovery] | /trust |
-| [Incident response: who is told, and how fast] | /trust |
-| [How customer data in products and projects is stored, separated and deleted] | /trust |
-| [Each sub-processor: name, purpose and region] | /trust |
-| [Reply time, and the terms under which you may test our systems] | /trust |
-
-### Lawyer (9)
-
-| Missing fact | Where it shows |
-| --- | --- |
-| [Needs legal review: this text is a structure, not final legal wording] | /accessibility, /legal and 1 more |
-| [Responsible authority, if the law requires it here] | /accessibility |
-| [VAT number, if the law requires it here] | /legal |
-| [Name and address, if the law requires it here] | /legal |
-| [Wording from counsel] | /legal |
-| [Legal basis for answering enquiries] | /privacy |
-| [People and companies that can read enquiries] | /privacy |
-| [Rights of access, correction, deletion and objection, and how to use them] | /privacy |
-| [Responsible data protection authority] | /privacy |
+| Who | Where | What is missing |
+| --- | --- | --- |
+| Company owner | `src/site.ts` | Legal name and country, registration number, postal address, legal representative, contact address, security address, year founded, team size, locations, response time |
+| Company owner | `src/i18n/en.pages.ts` | Open roles, or a sentence saying there are none |
+| Engineer | `src/site.ts`, settings | Hosting region and provider, retention period |
+| Engineer | `src/i18n/en.pages.ts` | Access control, updates, backups and recovery, incident response, how customer data is separated and deleted, sub-processors, terms for testing our systems, what the hosting provider logs |
+| Product owner | `offers/product-passports.yaml` | Product name, product groups covered, interfaces, hosting, version, starting price, review date and reviewer |
+| Product owner | `offers/digital-twins.yaml` | Product name, interfaces, hosting, version, starting price, review date and reviewer |
+| Service owner | the four service files | Length, team, review date and reviewer. A starting price if one should show |
+| Research lead | the three research files | Review date and reviewer |
+| Research lead | the three project files | Start and end, partners and our role, funder and grant number, outputs, what did not work |
+| Lawyer | `src/i18n/en.pages.ts` | Review of the legal pages, tax number, person responsible for content, liability wording, legal basis, recipients, rights, data protection authority, accessibility authority |

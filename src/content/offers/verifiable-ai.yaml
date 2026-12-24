@@ -1,10 +1,12 @@
-# Sample topic from the mockup. Replace with the real research.
+# Draft. Confirm every line, then fill in the [missing facts].
 slug: verifiable-ai
 name: Verifiable AI
 type: research
 capabilities: [ai, blockchain]
 summary: Explores how to link each answer to its source record.
-doesNot: ["[What this research does not cover]"]
+doesNot:
+  - Proving that an answer is correct, only where it came from
+  - Models whose sources cannot be inspected
 order: 3
 reviewedOn: "[Date]"
 reviewedBy: "[Reviewer]"

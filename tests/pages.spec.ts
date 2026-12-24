@@ -30,7 +30,7 @@ for (const [name, server] of [['site', site], ['fixtures', fixtures]] as const) 
       expect(await overflow(page), '320').toEqual({ scroll: 0, wide: [] });
       const small = await page.evaluate(() =>
         [...document.querySelectorAll('a, button, input:not([type=hidden]), textarea')]
-          .filter((el) => !el.closest('p')) // Links inside a sentence are exempt in WCAG 2.5.8.
+          .filter((el) => el.checkVisibility() && !el.closest('p')) // Links inside a sentence are exempt in WCAG 2.5.8.
           .map((el) => ({ name: el.textContent!.trim() || el.id, box: el.getBoundingClientRect() }))
           .filter(({ box }) => box.width > 0 && (box.height < 24 || box.width < 24))
           .map(({ name, box }) => `${name} ${box.width}x${box.height}`));
@@ -82,22 +82,14 @@ test('the phone header reaches local forms and Contact without JavaScript', asyn
   await context.close();
 });
 
-test('offer links are underlined before hover and only band links have decorative arrows', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  for (const [path, selector] of [['/', '.band a'], ['/products', '.row a'], ['/services', '.row a'], ['/portfolio', '.name a']] as const) {
+test('offer links are underlined before hover', async ({ page }) => {
+  for (const [path, selector] of [['/', 'h3 a'], ['/products', '.row a'], ['/services', '.row a'], ['/portfolio', '.name a']] as const) {
     await page.goto(path);
     const links = page.locator(selector);
     expect(await links.count()).toBeGreaterThan(0);
     for (const link of await links.all()) {
       await expect(link).toHaveCSS('text-decoration-line', 'underline');
       await expect(link).toHaveCSS('text-decoration-thickness', '1px');
-      const arrow = link.locator('span[aria-hidden=true]');
-      if (path === '/') {
-        expect(await arrow.evaluate((el) => getComputedStyle(el, '::after').content)).toContain('→');
-        await expect(link).toHaveAccessibleName((await link.innerText()).trim());
-      } else {
-        await expect(arrow).toHaveCount(0);
-      }
     }
   }
 });
@@ -179,7 +171,7 @@ test.describe('enquiry form', () => {
     await expect(page.getByLabel('Work email')).toHaveValue('ana@example.com');
     await expect(page.locator('#message')).toHaveValue('Please help');
     await expect(page.locator('#website')).toHaveValue('');
-    await expect(page.locator('.wide .compact')).toHaveAttribute('href', '#contact');
+    await expect(page.locator('.header .compact')).toHaveAttribute('href', '#contact');
     await expect(page.locator('#contact form')).toBeVisible();
     expect(stored()).toHaveLength(before);
   });
@@ -252,6 +244,12 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await expect(view).toHaveText('Repairer');
     const background = await page.locator('.passport input[value=public] + span').evaluate((el) => getComputedStyle(el).backgroundColor);
     await expect(view).not.toHaveCSS('background-color', background);
+
+    // The two lines of the chart differ by shape, and its numbers use the reader's own text colour.
+    const model = page.locator('[data-pump]');
+    await expect(model.locator('.ticks')).toHaveCSS('fill', canvasText);
+    await expect(model.locator('.line.pump')).toHaveCSS('stroke-dasharray', 'none');
+    await expect(model.locator('.line.pipe')).not.toHaveCSS('stroke-dasharray', 'none');
     await expect(view).toHaveCSS('outline-style', 'solid');
     await expect(view).toHaveCSS('outline-color', canvasText);
     await context.close();

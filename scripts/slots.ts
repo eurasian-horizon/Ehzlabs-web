@@ -1,32 +1,36 @@
-// Lists every fact still written in [square brackets]: first what visitors can
-// see in the built pages, then what waits in the source. Exits with an error
-// while any is visible, so a launch script can stop on it.
+// Lists every fact still written in [square brackets] and exits with an error
+// while there are any, so a launch script can stop on it. Pages leave most gaps
+// out, so this reads the source as well as the built pages.
 import { globSync, readFileSync } from 'node:fs';
+import { parse } from 'yaml';
+import { en } from '../src/i18n/en.ts';
+import { slotsIn, slotsWithin } from '../src/lib/slots.ts';
+import { retention, site } from '../src/site.ts';
 
-const slot = /\[[^\][\n]*[A-Za-z€][^\][\n]*\]/g;
+let total = 0;
+const report = (place: string, found: string[]) => {
+  const items = [...new Set(found)];
+  if (items.length === 0) return;
+  total += items.length;
+  console.log(`  ${place}: ${items.join(' ')}`);
+};
+
+console.log('Missing in the source');
+report('src/site.ts', slotsWithin({ ...site, retention }));
+report('src/i18n/en.pages.ts', slotsWithin(en));
+for (const file of globSync('src/content/**/*.yaml').sort()) {
+  const entry = parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
+  const funding = ['funder', 'fundingNote', 'noOutsideFunding'].some((key) => entry[key]);
+  report(file, [...slotsWithin(entry), ...(file.includes('/projects/') && !funding ? ['[Funding]'] : [])]);
+}
 
 console.log('Visible on built pages');
-const places = new Map<string, string[]>();
 for (const file of globSync('dist/client/**/*.html').sort()) {
   const path = `/${file.slice('dist/client/'.length).replace(/\/?index\.html$|\.html$/, '')}`;
-  const text = readFileSync(file, 'utf8').replace(/<script[\s\S]*?<\/script>|<[^>]+>/g, '\n');
-  for (const item of new Set(text.match(slot) ?? [])) places.set(item, [...(places.get(item) ?? []), path]);
-}
-for (const [item, paths] of places) {
-  const more = paths.length > 2 ? ` and ${paths.length - 2} more` : '';
-  console.log(`  ${item}: ${paths.slice(0, 2).join(', ')}${more}`);
-}
-const visible = places.size;
-
-console.log('Waiting in content');
-for (const file of globSync('src/content/**/*.{yaml,md}').sort()) {
-  const found = readFileSync(file, 'utf8')
-    .split('\n')
-    .flatMap((line) => [...line.matchAll(/"(\[[^\]]+\])"/g)].map((match) => match[1]));
-  if (found.length > 0) console.log(`  ${file}: ${[...new Set(found)].join(' ')}`);
+  report(path, slotsIn(readFileSync(file, 'utf8').replace(/<script[\s\S]*?<\/script>|<[^>]+>/g, '\n')));
 }
 
-if (visible > 0) {
-  console.log(`\nNot ready to launch: ${visible} missing facts are visible.`);
+if (total > 0) {
+  console.log(`\nNot ready to launch: ${total} gaps to fill.`);
   process.exitCode = 1;
 }

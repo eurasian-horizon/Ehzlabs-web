@@ -6,6 +6,7 @@ import { getCopy } from '../i18n/index.ts';
 import { defaultLocale as locale } from '../i18n/locales.ts';
 import Base from '../layouts/Base.astro';
 import { formatDate } from '../lib/format.ts';
+import { known } from '../lib/slots.ts';
 import { site } from '../site.ts';
 
 const { pages } = getCopy(locale);
@@ -13,8 +14,8 @@ const t = pages.accessibility;
 ---
 
 <Base title={t.title} description={t.lead} locale={locale}>
-  <PageHeader title={t.title} lead={t.lead} kind={pages.needsLegalReview} locale={locale} />
-  <div class="section wrap tone-haze prose">
+  <PageHeader title={t.title} lead={t.lead} locale={locale} />
+  <div class="section wrap tone-white prose">
     <section>
       <h2>{t.tested}</h2>
       <RuledList items={t.testedItems} />
@@ -26,12 +27,16 @@ const t = pages.accessibility;
     </section>
     <section>
       <h2>{t.report}</h2>
-      <p>{t.reportText(site.contactEmail)}</p>
+      <p>{t.reportText(known(site.contactEmail))}</p>
     </section>
-    <section>
-      <h2>{t.enforcement}</h2>
-      <p>{t.enforcementText}</p>
-    </section>
+    {
+      known(t.enforcementText) && (
+        <section>
+          <h2>{t.enforcement}</h2>
+          <p>{t.enforcementText}</p>
+        </section>
+      )
+    }
   </div>
 </Base>
 

@@ -1,16 +1,11 @@
-# Sample offer from the mockup. Replace with the real service.
+# Draft. Confirm every line, then fill in the [missing facts].
 slug: ai-engineering
 name: AI engineering
 shortName: AI engineering
 type: service
 capabilities: [ai, privacy]
 summary: We build AI models that run on your infrastructure.
-doesNot: ["[What this service does not do]"]
-order: 1
-reviewedOn: "[Date]"
-reviewedBy: "[Reviewer]"
-length: "[weeks]"
-team: "[roles]"
+photo: robots
 steps:
   frame:
     text: Agree the decision the model should improve, and how we will know.
@@ -24,3 +19,12 @@ steps:
   handOver:
     text: Train your team and document how to run it without us.
     deliverable: a runbook
+doesNot:
+  - Send your data to an outside model without your agreement
+  - Take decisions about people without a person checking them
+  - Continue to a build when the test on real data fails
+length: "[weeks]"
+team: "[roles]"
+order: 1
+reviewedOn: "[Date]"
+reviewedBy: "[Reviewer]"

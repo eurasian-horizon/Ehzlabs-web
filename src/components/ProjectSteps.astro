@@ -1,0 +1,59 @@
+---
+import { getCopy } from '../i18n/index.ts';
+import type { Locale } from '../i18n/locales.ts';
+
+/** The four steps every project follows, for one service or in general. */
+const keys = ['frame', 'prove', 'build', 'handOver'] as const;
+interface Props {
+  steps: Record<(typeof keys)[number], { text: string; deliverable?: string }>;
+  locale: Locale;
+}
+const { steps, locale } = Astro.props;
+const t = getCopy(locale).pages.service;
+---
+
+<section class="section wrap tone-white" aria-labelledby="steps-heading">
+  <h2 id="steps-heading">{t.stepsHeading}</h2>
+  <ol>
+    {
+      keys.map((key, i) => (
+        <li>
+          <h3>
+            {i + 1}. {t.steps[key]}
+          </h3>
+          <p>{steps[key].text}</p>
+          {steps[key].deliverable && <p class="get">{t.youGet} {steps[key].deliverable}</p>}
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style>
+  ol {
+    display: grid;
+    gap: 2rem;
+    margin-top: 2rem;
+  }
+  li {
+    padding-top: 0.9rem;
+    border-top: 3px solid var(--night);
+  }
+  h3 {
+    margin-bottom: 0.4rem;
+  }
+  .get {
+    margin-top: 0.6rem;
+    font-weight: var(--weight-medium);
+  }
+  @media (min-width: 40em) {
+    ol {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 60em) {
+    ol {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+</style>

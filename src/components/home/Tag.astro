@@ -1,0 +1,60 @@
+---
+import { getCopy } from '../../i18n/index.ts';
+import type { Locale } from '../../i18n/locales.ts';
+import QrCode from '../QrCode.astro';
+
+/** A label like the one on a real product. The code opens the sample passport on this page. */
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const { home, passport } = getCopy(locale);
+const target = Astro.site && new URL(`${Astro.url.pathname}#sample-passport`, Astro.site).href;
+---
+
+{
+  target && (
+    <div class="tag tone-white">
+      <div class="code"><QrCode value={target} label={passport.qrLabel} /></div>
+      <div class="words">
+        <p class="title">{home.tagTitle}</p>
+        <p>{home.tagText}</p>
+      </div>
+    </div>
+  )
+}
+
+<style>
+  .tag {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    max-width: min(25rem, 100%);
+    padding: 0.9rem 1.2rem 0.9rem 0.9rem;
+    border-top: 4px solid var(--weld);
+  }
+  .code {
+    flex: none;
+    width: 6.25rem;
+  }
+  .words {
+    min-width: 0;
+    font-size: var(--size-small);
+    line-height: 1.35;
+  }
+  .title {
+    margin-bottom: 0.2rem;
+    font-family: var(--font-head);
+    font-size: 1.25rem;
+    font-weight: var(--weight-display);
+  }
+  /* A phone cannot scan its own screen, and large text needs the room. */
+  @container (max-width: 47.99rem) {
+    .tag {
+      display: none;
+    }
+  }
+</style>

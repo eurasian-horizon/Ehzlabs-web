@@ -3,7 +3,7 @@ import type { z } from 'astro/zod';
 const separators = /[\s\p{Dash_Punctuation}\u00ad]+/gu;
 export const claimsEvidence = (value: string) => /\b(compliant with|certified)\b/i.test(value.replace(separators, ' '));
 // doesNot is a denial. Links, identifiers and enums are not displayed copy.
-const skip = new Set(['doesNot', 'slug', 'offer', 'offers', 'url', 'sourceUrl', 'sample', 'evidence', 'readiness', 'capabilities']);
+const skip = new Set(['doesNot', 'slug', 'offer', 'offers', 'url', 'sourceUrl', 'demo', 'photo', 'evidence', 'readiness', 'capabilities']);
 const readyWords = /\b(available|proven|customer ready)\b/i;
 const platformWords = /\b(platform|solution)s?\b/i;
 

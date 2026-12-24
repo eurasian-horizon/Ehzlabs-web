@@ -2,6 +2,7 @@
 import { getCopy, localPath } from '../i18n/index.ts';
 import type { Locale } from '../i18n/locales.ts';
 import { limits, trapField } from '../lib/enquiries.ts';
+import { known } from '../lib/slots.ts';
 import { retention, retentionDays, site } from '../site.ts';
 import Button from './Button.astro';
 import { enquiryNotice, type Rejection } from './enquiry-notice.ts';
@@ -53,7 +54,7 @@ const notice = outcome && enquiryNotice(outcome, locale, site.contactEmail);
     <input id={trapField} name={trapField} type="text" tabindex="-1" autocomplete="off" />
   </div>
   {about && <input type="hidden" name="about" value={about} />}
-  <p class="note">{home.contactRetention(retention)}</p>
+  {known(retention) && <p class="note">{home.contactRetention(retention)}</p>}
   <div>
     <Button type="submit" disabled={!connected}>{send ?? home.contactSend}</Button>
   </div>

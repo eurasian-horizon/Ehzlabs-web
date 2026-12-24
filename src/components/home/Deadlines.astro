@@ -1,0 +1,70 @@
+---
+import { getCopy, localPath } from '../../i18n/index.ts';
+import type { Locale } from '../../i18n/locales.ts';
+import { getDeadlines } from '../../lib/content.ts';
+import { formatDate } from '../../lib/format.ts';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const { home: t } = getCopy(locale);
+const deadlines = await getDeadlines(3);
+---
+
+{
+  deadlines.length > 0 && (
+    <section class="deadlines wrap tone-weld" aria-labelledby="deadlines-heading">
+      <div class="top">
+        <h2 id="deadlines-heading">{t.datesHeading}</h2>
+        <a href={localPath(locale, '/regulations')}>{t.datesLink}</a>
+      </div>
+      <ul>
+        {deadlines.map((rule) => (
+          <li>
+            <p class="date"><time datetime={rule.date}>{formatDate(rule.date, locale)}</time></p>
+            <p>{rule.rule}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+<style>
+  .deadlines {
+    padding-block: 2rem 2.4rem;
+  }
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 2rem;
+    margin-bottom: 1.25rem;
+  }
+  h2 {
+    font-size: var(--size-h3);
+  }
+  a {
+    display: inline-block;
+    font-weight: var(--weight-medium);
+  }
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
+    gap: 1.25rem 3rem;
+  }
+  li {
+    padding-top: 0.8rem;
+    border-top: 2px solid var(--night);
+    line-height: 1.4;
+  }
+  .date {
+    margin-bottom: 0.3rem;
+    font-family: var(--font-head);
+    font-size: var(--size-row);
+    font-weight: var(--weight-display);
+    line-height: 1.2;
+  }
+</style>

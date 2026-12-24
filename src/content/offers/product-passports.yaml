@@ -1,24 +1,25 @@
-# Sample offer from the mockup. Replace with the real product.
+# Draft. Confirm every line, then fill in the [missing facts].
 slug: product-passports
 name: "[Passport product]"
 shortName: Digital product passports
 type: product
 capabilities: [dpp, security]
 summary: Create, host and share the product records that EU rules are starting to require.
-doesNot:
-  - Calculate a carbon footprint for you
-  - Replace a notified body or legal advice
-  - Cover product groups without final rules
-hosting: "[Region, or your own cloud]"
-version: "[x.y, release date]"
-order: 1
-reviewedOn: "[Date]"
-reviewedBy: "[Reviewer]"
+photo: cars
+demo: passport
 does:
   - "[Product groups covered today]"
   - Collects data from suppliers and systems
   - Checks that required fields are filled in and in the right format
   - Issues the QR code and hosts the record
   - Gives each passport its own identifier
+doesNot:
+  - Calculate a carbon footprint for you
+  - Replace a notified body or legal advice
+  - Cover product groups without final rules
 interfaces: "[REST API, CSV, ERP]"
-sample: /#sample-passport
+hosting: "[Region, or your own cloud]"
+version: "[x.y, release date]"
+order: 1
+reviewedOn: "[Date]"
+reviewedBy: "[Reviewer]"

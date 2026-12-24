@@ -1,32 +1,39 @@
 ---
-/** Label and value pairs. Facts without a value are left out. */
+import { known } from '../lib/slots.ts';
+
+/** Label and value pairs. Facts without a value are left out, and the panel with them if none remain. */
 interface Props {
   facts: { label: string; value: string | undefined }[];
   /** Heading for screen readers. */
   heading: string;
+  /** Legal pages show [missing facts], because leaving one out would mislead. */
+  showGaps?: boolean;
 }
-const { facts, heading } = Astro.props;
+const { facts, heading, showGaps = false } = Astro.props;
+const shown = facts.filter(({ value }) => (showGaps ? value : known(value)));
 ---
 
-<h2 class="visually-hidden">{heading}</h2>
-<dl class="facts tone-white">
-  {
-    facts
-      .filter(({ value }) => value)
-      .map((fact) => (
-        <div>
-          <dt>{fact.label}</dt>
-          <dd>{fact.value}</dd>
-        </div>
-      ))
-  }
-</dl>
+{
+  shown.length > 0 && (
+    <>
+      <h2 class="visually-hidden">{heading}</h2>
+      <dl class="facts tone-white">
+        {shown.map((fact) => (
+          <div>
+            <dt>{fact.label}</dt>
+            <dd>{fact.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </>
+  )
+}
 
 <style>
   .facts {
     container-type: inline-size;
     padding: 0.6rem 1.5rem;
-    border: var(--rule) solid var(--slate);
+    border: var(--rule) solid var(--line);
     font-size: var(--size-small);
   }
   div {

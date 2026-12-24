@@ -1,11 +1,12 @@
 ---
 import '../styles/global.css';
-import latinFont from '@fontsource-variable/geologica/files/geologica-latin-wght-normal.woff2?url';
+import bodyFont from '@fontsource-variable/sofia-sans/files/sofia-sans-latin-wght-normal.woff2?url';
+import headFont from '@fontsource-variable/sofia-sans-semi-condensed/files/sofia-sans-semi-condensed-latin-wght-normal.woff2?url';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import { getCopy } from '../i18n/index.ts';
 import type { Locale } from '../i18n/locales.ts';
-import type { Tone } from '../lib/rules.ts';
+import type { OfferType } from '../content/schemas.ts';
 import { toScript, type JsonLd } from '../lib/structured-data.ts';
 import { site } from '../site.ts';
 
@@ -13,8 +14,8 @@ interface Props {
   title: string;
   description: string;
   locale: Locale;
-  /** Header colour. On an offer page it states the offer type: use toneOf[offer.type]. */
-  tone?: Tone;
+  /** Which picture shows when the page is shared. */
+  social?: OfferType | 'home';
   /** For pages that should not appear in search results, such as "message sent". */
   noindex?: boolean;
   /** Address of the main version, when this page is a variation of it. */
@@ -26,7 +27,7 @@ const {
   title,
   description,
   locale,
-  tone = 'white',
+  social = 'home',
   noindex = false,
   canonicalPath = Astro.url.pathname,
   structuredData = [],
@@ -36,8 +37,7 @@ const t = getCopy(locale);
 const fullTitle = title.includes(site.name) ? title : `${title} | ${site.name}`;
 const absolute = (path: string) => Astro.site && new URL(path, Astro.site).href;
 const canonical = absolute(canonicalPath.replace(/(.)\/$/, '$1'));
-const pictures = ['weld', 'night', 'dusk', 'far'];
-const picture = absolute(`/social/${pictures.includes(tone) ? tone : 'weld'}.png`);
+const picture = absolute(`/social/${social}.jpg`);
 ---
 
 <!doctype html>
@@ -57,7 +57,8 @@ const picture = absolute(`/social/${pictures.includes(tone) ? tone : 'weld'}.png
     {picture && <meta property="og:image" content={picture} />}
     {picture && <meta name="twitter:card" content="summary_large_image" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preload" href={latinFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={headFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
     {
       Astro.site && structuredData.length > 0 && (
         <script is:inline type="application/ld+json" set:html={toScript(structuredData)} />
@@ -66,7 +67,7 @@ const picture = absolute(`/social/${pictures.includes(tone) ? tone : 'weld'}.png
   </head>
   <body>
     <a class="skip tone-night" href="#main">{t.skipToContent}</a>
-    <Header locale={locale} tone={tone} />
+    <Header locale={locale} />
     <main id="main" tabindex="-1">
       <slot />
     </main>
@@ -77,7 +78,7 @@ const picture = absolute(`/social/${pictures.includes(tone) ? tone : 'weld'}.png
 <style>
   .skip {
     position: absolute;
-    z-index: 1;
+    z-index: 3;
     top: 0;
     left: 0;
     padding: 0.75rem 1.25rem;

@@ -1,4 +1,4 @@
-# Sample project from the mockup. Replace with the real project.
+# Draft. Confirm every line, then fill in the [missing facts].
 slug: prove-origin
 offer: decentralised-traceability
 question: Can companies prove origin without revealing suppliers?
@@ -12,5 +12,5 @@ grantNumber: "[grant no.]"
 outputs:
   - { date: "[Date]", title: "[Paper or repository]" }
 order: 1
-method: "[Two or three plain sentences: the problem, the method, and what would count as a useful answer.]"
+method: A buyer may need proof of where a material came from, while its supplier wants to keep its own sources private. We are looking at proofs that confirm a fact without showing the record behind it. A useful answer would let a buyer check origin and learn nothing else.
 didNotWork: ["[What did not work, or what is still open]"]

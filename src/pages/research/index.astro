@@ -12,8 +12,8 @@ const topics = await getOffers('research');
 const projects = await getProjects();
 ---
 
-<Base title={t.title} description={t.lead} locale={locale} tone="far">
-  <PageHeader title={t.title} lead={t.lead} locale={locale} tone="far" />
+<Base title={t.title} description={t.lead} locale={locale} social="research">
+  <PageHeader title={t.title} lead={t.lead} locale={locale} photo="rolling-mill" />
   <div class="topics wrap tone-white">
     {topics.length === 0 && <p class="empty">{t.empty}</p>}
     {
@@ -59,13 +59,11 @@ const projects = await getProjects();
     padding-block: 3rem;
   }
   section + section {
-    border-top: var(--rule) solid var(--slate);
+    border-top: var(--rule) solid var(--line);
   }
   h3 {
     margin: 1.75rem 0 0.25rem;
-    font-size: 1.125rem;
-    letter-spacing: 0;
-    line-height: 1.4;
+    font-size: 1.2rem;
   }
   .first {
     margin-top: 0.4rem;
@@ -74,9 +72,9 @@ const projects = await getProjects();
     padding-block: 0.5rem;
   }
   a {
+    font-family: var(--font-head);
     font-size: var(--size-row);
     font-weight: var(--weight-medium);
-    letter-spacing: -0.01em;
     line-height: 1.35;
   }
 </style>

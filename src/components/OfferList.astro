@@ -3,9 +3,9 @@ import { getCopy, localPath } from '../i18n/index.ts';
 import type { Locale } from '../i18n/locales.ts';
 import Base from '../layouts/Base.astro';
 import { getOffers } from '../lib/content.ts';
-import { toneOf } from '../lib/rules.ts';
 import OfferRow from './OfferRow.astro';
 import PageHeader from './PageHeader.astro';
+import ProjectSteps from './ProjectSteps.astro';
 
 /** The whole page for /products and /services. */
 interface Props {
@@ -16,11 +16,11 @@ const { type, locale } = Astro.props;
 const { pages, footer } = getCopy(locale);
 const t = type === 'product' ? pages.products : pages.services;
 const offers = await getOffers(type);
-const tone = toneOf[type];
+const { frame, prove, build, handOver } = pages.service.generalSteps;
 ---
 
-<Base title={t.title} description={t.lead} locale={locale} tone={tone}>
-  <PageHeader title={t.title} lead={t.lead} locale={locale} tone={tone} />
+<Base title={t.title} description={t.lead} locale={locale} social={type}>
+  <PageHeader title={t.title} lead={t.lead} locale={locale} />
   <section class="section wrap tone-white" aria-label={t.title}>
     {
       offers.length > 0 ? (
@@ -35,13 +35,27 @@ const tone = toneOf[type];
     }
     <p class="more"><a href={localPath(locale, '/portfolio')}>{footer.portfolio}</a></p>
   </section>
+  {
+    type === 'service' && (
+      <div class="steps">
+        <ProjectSteps
+          steps={{ frame: { text: frame }, prove: { text: prove }, build: { text: build }, handOver: { text: handOver } }}
+          locale={locale}
+        />
+      </div>
+    )
+  }
 </Base>
 
 <style>
-  .section {
-    padding-block: clamp(2rem, 1.5rem + 1.5vw, 3.5rem) var(--section);
+  ul {
+    display: grid;
+    gap: 3rem;
   }
   .more {
-    margin-top: 2rem;
+    margin-top: 2.5rem;
+  }
+  .steps :global(.section) {
+    background: var(--haze);
   }
 </style>

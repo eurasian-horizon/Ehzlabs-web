@@ -2,9 +2,21 @@
 > eurasian-horizon-website@0.1.0 check:outside
 > node scripts/outside.ts
 
+ok: https://commons.wikimedia.org/wiki/File:Duisburg,_logport_I,_2020-03_CN-02.jpg (first seen in dist/client/legal/index.html)
+ok: https://commons.wikimedia.org/wiki/File:Logport_I_Hans_Blossey_April_2025.jpg (first seen in dist/client/legal/index.html)
+ok: https://creativecommons.org/licenses/by-sa/4.0/ (first seen in dist/client/legal/index.html)
+ok: https://commons.wikimedia.org/wiki/File:Ma%C5%82aszewicze--19SfbCsb--railway-line-2.jpg (first seen in dist/client/legal/index.html)
+ok: https://commons.wikimedia.org/wiki/File:Staeubli_Robots_line.jpg (first seen in dist/client/legal/index.html)
+ok: https://commons.wikimedia.org/wiki/File:Control_room_of_BESSY_II,_2025-06-28.jpeg (first seen in dist/client/legal/index.html)
+ok: https://commons.wikimedia.org/wiki/File:Containers_at_Antwerp_pic2.JPG (first seen in dist/client/legal/index.html)
+check by hand (refuses automated visits): https://www.rawpixel.com/image/5915775/image-public-domain-plant-camera (first seen in dist/client/legal/index.html)
+check by hand (refuses automated visits): https://www.rawpixel.com/image/5964902/gerdau-st-paul-steel-mill-minnesota (first seen in dist/client/legal/index.html)
+ok: https://single-market-economy.ec.europa.eu/single-market/digital-product-passport_en (first seen in dist/client/regulations/index.html)
 ok: https://digital-strategy.ec.europa.eu/en/policies/cyber-resilience-act (first seen in dist/client/services/security-review/index.html)
+ok: https://creativecommons.org/publicdomain/zero/1.0/ (first seen in dist/client/legal/index.html)
+check by hand (refuses automated visits): https://stocksnap.io/photo/computer-circuit-G2DF3R79ZS (first seen in dist/client/legal/index.html)
+ok: https://single-market-economy.ec.europa.eu/single-market/digital-product-passport/batteries_en (first seen in dist/client/regulations/index.html)
 ok: https://ai-act-service-desk.ec.europa.eu/en/ai-act/timeline/timeline-implementation-eu-ai-act (first seen in dist/client/services/privacy-engineering/index.html)
-ok: https://single-market-economy.ec.europa.eu/single-market/digital-product-passport_en (first seen in dist/client/products/product-passports/index.html)
 ok: date checked 0 days ago: The EU registry for product passports is in operation
 ok: date checked 0 days ago: Passports become mandatory for certain batteries, including electric vehicle, light transport and industrial batteries
 ok: date checked 0 days ago: Adoption of the product rules for textiles, aluminium and tyres
@@ -13,4 +25,3 @@ ok: date checked 0 days ago: Makers of digital products must report exploited vu
 ok: date checked 0 days ago: The main duties of the Cyber Resilience Act apply
 ok: date checked 0 days ago: Deadline for AI systems already on the market before 2 August 2026 to mark the content they generate
 ok: date checked 0 days ago: The AI Act rules for stand-alone high-risk systems apply
-exit 0

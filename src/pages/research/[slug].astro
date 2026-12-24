@@ -10,7 +10,9 @@ import { defaultLocale as locale } from '../../i18n/locales.ts';
 import Base from '../../layouts/Base.astro';
 import { getProjects } from '../../lib/content.ts';
 import { formatDate } from '../../lib/format.ts';
+import { known } from '../../lib/slots.ts';
 import { breadcrumbs } from '../../lib/structured-data.ts';
+import { site } from '../../site.ts';
 
 export async function getStaticPaths() {
   return (await getProjects()).map((project) => ({ params: { slug: project.slug }, props: { project } }));
@@ -19,7 +21,10 @@ type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { project } = Astro.props;
 const { pages } = getCopy(locale);
 const t = pages.project;
-const kind = t.kind(formatDate(project.dates.start, locale), formatDate(project.dates.end, locale));
+const kind = t.kind(
+  ...[project.dates.start, project.dates.end].flatMap((date) => (known(date) ? [formatDate(date, locale)] : [])),
+);
+const hasFunding = project.funder ?? project.fundingNote ?? project.euFunding ?? project.noOutsideFunding;
 const structuredData = Astro.site && [
   breadcrumbs(Astro.site, [
     { name: pages.research.title, path: localPath(locale, '/research') },
@@ -32,7 +37,7 @@ const structuredData = Astro.site && [
   title={project.question}
   description={`${kind}. ${pages.research.lead}`}
   locale={locale}
-  tone="far"
+  social="research"
   structuredData={structuredData ?? []}
 >
   <PageHeader
@@ -40,7 +45,6 @@ const structuredData = Astro.site && [
     kind={kind}
     parent={{ name: pages.research.title, path: '/research' }}
     locale={locale}
-    tone="far"
   >
     <Button href="#contact">{t.join}</Button>
   </PageHeader>
@@ -69,7 +73,7 @@ const structuredData = Astro.site && [
                   <tr>
                     <td>{output.date && formatDate(output.date, locale)}</td>
                     <td>{output.url ? <a href={output.url}>{output.title}</a> : output.title}</td>
-                    <td>{output.access ? t.access[output.access] : t.accessMissing}</td>
+                    <td>{output.access && t.access[output.access]}</td>
                   </tr>
                 ))}
               </tbody>
@@ -89,21 +93,24 @@ const structuredData = Astro.site && [
       </section>
     </div>
     <div class="side">
-      <section>
-        <h2>{t.partners}</h2>
-        <ul>
-          {project.partners.map(({ name, country, role }) => <li>{[name, country, role].filter(Boolean).join(', ')}</li>)}
-        </ul>
-      </section>
-      <section>
+      {
+        project.partners.some(({ name }) => name !== site.name) && (
+          <section>
+            <h2>{t.partners}</h2>
+            <ul>
+              {project.partners.map(({ name, country, role }) => <li>{[name, country, role].filter(Boolean).join(', ')}</li>)}
+            </ul>
+          </section>
+        )
+      }
+      {hasFunding && <section>
         <h2>{t.funding}</h2>
         {project.euFunding && <EuFunding funding={project.euFunding} locale={locale} />}
         {project.funder && <p>{project.funder}</p>}
         {project.grantNumber && <p>{t.grant}: {project.grantNumber}</p>}
         {project.fundingNote && <p>{project.fundingNote}</p>}
         {project.noOutsideFunding && <p>{t.noFunding}</p>}
-        {!project.noOutsideFunding && !project.funder && !project.fundingNote && <p>{t.fundingMissing}</p>}
-      </section>
+      </section>}
     </div>
   </div>
   <EnquirySection locale={locale} tone="haze" heading={t.partnerHeading} intro={t.partnerIntro} question={t.partnerQuestion} about={project.offer} />

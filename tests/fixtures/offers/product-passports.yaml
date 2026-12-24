@@ -3,7 +3,7 @@ name: Passport test product
 type: product
 version: '1.0'
 priceFrom: €100 per year
-sample: /#sample-passport
+demo: passport
 capabilities: [dpp]
 summary: Test product.
 does: [One thing]

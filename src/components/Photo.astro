@@ -1,0 +1,31 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Picture } from 'astro:assets';
+import { photos, type PhotoName } from '../data/photos.ts';
+
+/** A photograph from src/data/photos.ts, resized when the site is built. Not for /enquiry, which runs on the server. */
+interface Props {
+  name: PhotoName;
+  /** Width on screen, as in the HTML sizes attribute. */
+  sizes: string;
+  /** For a picture at the top of a page: load it first. */
+  first?: boolean;
+}
+const { name, sizes, first = false } = Astro.props;
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/photos/*.jpg', { eager: true });
+const file = files[`../assets/photos/${name}.jpg`];
+if (!file) throw new Error(`src/assets/photos/${name}.jpg is missing.`);
+const widths = [480, 800, 1200, 1600, 2000].filter((width) => width < file.default.width);
+---
+
+<Picture
+  src={file.default}
+  alt={photos[name].alt}
+  formats={['avif', 'webp']}
+  widths={widths}
+  sizes={sizes}
+  quality={55}
+  loading={first ? 'eager' : 'lazy'}
+  fetchpriority={first ? 'high' : 'auto'}
+  pictureAttributes={{ class: 'photo' }}
+/>

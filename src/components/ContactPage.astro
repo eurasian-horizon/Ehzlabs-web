@@ -2,11 +2,13 @@
 import { getCopy } from '../i18n/index.ts';
 import type { Locale } from '../i18n/locales.ts';
 import Base from '../layouts/Base.astro';
+import { known } from '../lib/slots.ts';
 import { site } from '../site.ts';
 import type { Rejection } from './enquiry-notice.ts';
 import EnquiryForm from './EnquiryForm.astro';
 import FactsPanel from './FactsPanel.astro';
 import PageHeader from './PageHeader.astro';
+import RuledList from './RuledList.astro';
 
 /** The contact page. /enquiry shows it again, with the outcome, when a message was not accepted. */
 interface Props {
@@ -19,7 +21,7 @@ interface Props {
 const { locale, outcome, about, question, send } = Astro.props;
 const { home, pages } = getCopy(locale);
 const t = pages.contact;
-const intro = home.contactIntro(site.responseTime);
+const intro = home.contactIntro(known(site.responseTime));
 const ways = [
   { label: t.email, value: site.contactEmail },
   { label: t.security, value: site.securityEmail },
@@ -41,7 +43,11 @@ const ways = [
         {...send ? { send } : {}}
       />
     </section>
-    <div>
+    <div class="beside">
+      <section>
+        <h2>{t.helps}</h2>
+        <RuledList items={t.helpsItems} />
+      </section>
       <FactsPanel heading={t.otherWays} facts={ways} />
     </div>
   </div>
@@ -49,6 +55,11 @@ const ways = [
 
 <style>
   .contact {
-    padding-bottom: var(--section);
+    padding-block: var(--section);
+  }
+  .beside {
+    display: grid;
+    align-content: start;
+    gap: 2rem;
   }
 </style>

@@ -2,73 +2,72 @@
 > eurasian-horizon-website@0.1.0 test:proxy
 > node --test tests/proxy.test.ts
 
- Image eurasian-horizon-site:proxy-0924fdef-0214-4787-86bd-861d98259677 Building 
- Image eurasian-horizon-site:proxy-0924fdef-0214-4787-86bd-861d98259677 Built 
+ Image eurasian-horizon-site:proxy-12983653-930a-4a83-9e77-b3217ba6c366 Building 
+ Image eurasian-horizon-site:proxy-12983653-930a-4a83-9e77-b3217ba6c366 Built 
  Image caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0 Pulling 
- 4f4fb700ef54 Pulling fs layer 0B
- 020ddb702a1f Pulling fs layer 0B
- 87e497759aee Pulling fs layer 0B
- d01380b75b6b Pulling fs layer 0B
  b90627b8f429 Pulling fs layer 0B
+ 4f4fb700ef54 Pulling fs layer 0B
+ 87e497759aee Pulling fs layer 0B
+ 020ddb702a1f Pulling fs layer 0B
+ d01380b75b6b Pulling fs layer 0B
  b90627b8f429 Already exists 0B
  4f4fb700ef54 Already exists 0B
  4f4fb700ef54 Pull complete 0B
  020ddb702a1f Download complete 0B
- d01380b75b6b Downloading 1.049MB
- d01380b75b6b Downloading 4.194MB
- d01380b75b6b Downloading 9.437MB
- d01380b75b6b Downloading 15.73MB
- 44b8117ba151 Download complete 0B
- 87e497759aee Downloading 1.049MB
- f16e2332dea4 Downloading 315.6kB
- 87e497759aee Download complete 0B
+ d01380b75b6b Downloading 2.097MB
+ d01380b75b6b Downloading 7.34MB
+ d01380b75b6b Downloading 12.58MB
  d01380b75b6b Download complete 0B
- 87e497759aee Extracting 1B
+ 87e497759aee Downloading 1.049MB
  f16e2332dea4 Download complete 0B
+ 87e497759aee Downloading 2.097MB
+ 44b8117ba151 Download complete 0B
+ 87e497759aee Download complete 0B
+ 87e497759aee Extracting 1B
  020ddb702a1f Pull complete 0B
- 87e497759aee Pull complete 0B
  d01380b75b6b Extracting 1B
+ 87e497759aee Pull complete 0B
  d01380b75b6b Pull complete 0B
  Image caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0 Pulled 
- Network proxy-0924fdef-0214-4787-86bd-861d98259677_default Creating 
- Volume proxy-0924fdef-0214-4787-86bd-861d98259677_enquiries Creating 
- Volume proxy-0924fdef-0214-4787-86bd-861d98259677_caddy Creating 
- Volume proxy-0924fdef-0214-4787-86bd-861d98259677_enquiries Creating 
- Network proxy-0924fdef-0214-4787-86bd-861d98259677_default Creating 
- Volume proxy-0924fdef-0214-4787-86bd-861d98259677_caddy Creating 
- Volume proxy-0924fdef-0214-4787-86bd-861d98259677_enquiries Created 
- Volume proxy-0924fdef-0214-4787-86bd-861d98259677_enquiries Created 
- Volume proxy-0924fdef-0214-4787-86bd-861d98259677_caddy Created 
- Volume proxy-0924fdef-0214-4787-86bd-861d98259677_caddy Created 
- Network proxy-0924fdef-0214-4787-86bd-861d98259677_default Created 
- Network proxy-0924fdef-0214-4787-86bd-861d98259677_default Created 
- Container proxy-0924fdef-0214-4787-86bd-861d98259677-site-1 Creating 
- Container proxy-0924fdef-0214-4787-86bd-861d98259677-site-1 Created 
- Container proxy-0924fdef-0214-4787-86bd-861d98259677-caddy-1 Creating 
- Container proxy-0924fdef-0214-4787-86bd-861d98259677-caddy-1 Created 
- Container proxy-0924fdef-0214-4787-86bd-861d98259677-site-1 Starting 
- Container proxy-0924fdef-0214-4787-86bd-861d98259677-site-1 Started 
- Container proxy-0924fdef-0214-4787-86bd-861d98259677-caddy-1 Starting 
- Container proxy-0924fdef-0214-4787-86bd-861d98259677-caddy-1 Started 
- Container proxy-0924fdef-0214-4787-86bd-861d98259677-caddy-1 Waiting 
- Container proxy-0924fdef-0214-4787-86bd-861d98259677-site-1 Waiting 
- Container proxy-0924fdef-0214-4787-86bd-861d98259677-caddy-1 Healthy 
- Container proxy-0924fdef-0214-4787-86bd-861d98259677-site-1 Healthy 
- Container proxy-0924fdef-0214-4787-86bd-861d98259677-caddy-1 Stopping 
- Container proxy-0924fdef-0214-4787-86bd-861d98259677-caddy-1 Stopped 
- Container proxy-0924fdef-0214-4787-86bd-861d98259677-caddy-1 Removing 
- Container proxy-0924fdef-0214-4787-86bd-861d98259677-caddy-1 Removed 
- Container proxy-0924fdef-0214-4787-86bd-861d98259677-site-1 Stopping 
- Container proxy-0924fdef-0214-4787-86bd-861d98259677-site-1 Stopped 
- Container proxy-0924fdef-0214-4787-86bd-861d98259677-site-1 Removing 
- Container proxy-0924fdef-0214-4787-86bd-861d98259677-site-1 Removed 
- Volume proxy-0924fdef-0214-4787-86bd-861d98259677_enquiries Removing 
- Volume proxy-0924fdef-0214-4787-86bd-861d98259677_caddy Removing 
- Network proxy-0924fdef-0214-4787-86bd-861d98259677_default Removing 
- Volume proxy-0924fdef-0214-4787-86bd-861d98259677_caddy Removed 
- Volume proxy-0924fdef-0214-4787-86bd-861d98259677_enquiries Removed 
- Network proxy-0924fdef-0214-4787-86bd-861d98259677_default Removed 
-✔ Caddy gives two real clients independent limits and ignores invented forwarding headers (29088.537625ms)
+ Volume proxy-12983653-930a-4a83-9e77-b3217ba6c366_enquiries Creating 
+ Network proxy-12983653-930a-4a83-9e77-b3217ba6c366_default Creating 
+ Volume proxy-12983653-930a-4a83-9e77-b3217ba6c366_enquiries Creating 
+ Network proxy-12983653-930a-4a83-9e77-b3217ba6c366_default Creating 
+ Volume proxy-12983653-930a-4a83-9e77-b3217ba6c366_caddy Creating 
+ Volume proxy-12983653-930a-4a83-9e77-b3217ba6c366_caddy Creating 
+ Volume proxy-12983653-930a-4a83-9e77-b3217ba6c366_enquiries Created 
+ Volume proxy-12983653-930a-4a83-9e77-b3217ba6c366_enquiries Created 
+ Volume proxy-12983653-930a-4a83-9e77-b3217ba6c366_caddy Created 
+ Volume proxy-12983653-930a-4a83-9e77-b3217ba6c366_caddy Created 
+ Network proxy-12983653-930a-4a83-9e77-b3217ba6c366_default Created 
+ Network proxy-12983653-930a-4a83-9e77-b3217ba6c366_default Created 
+ Container proxy-12983653-930a-4a83-9e77-b3217ba6c366-site-1 Creating 
+ Container proxy-12983653-930a-4a83-9e77-b3217ba6c366-site-1 Created 
+ Container proxy-12983653-930a-4a83-9e77-b3217ba6c366-caddy-1 Creating 
+ Container proxy-12983653-930a-4a83-9e77-b3217ba6c366-caddy-1 Created 
+ Container proxy-12983653-930a-4a83-9e77-b3217ba6c366-site-1 Starting 
+ Container proxy-12983653-930a-4a83-9e77-b3217ba6c366-site-1 Started 
+ Container proxy-12983653-930a-4a83-9e77-b3217ba6c366-caddy-1 Starting 
+ Container proxy-12983653-930a-4a83-9e77-b3217ba6c366-caddy-1 Started 
+ Container proxy-12983653-930a-4a83-9e77-b3217ba6c366-site-1 Waiting 
+ Container proxy-12983653-930a-4a83-9e77-b3217ba6c366-caddy-1 Waiting 
+ Container proxy-12983653-930a-4a83-9e77-b3217ba6c366-caddy-1 Healthy 
+ Container proxy-12983653-930a-4a83-9e77-b3217ba6c366-site-1 Healthy 
+ Container proxy-12983653-930a-4a83-9e77-b3217ba6c366-caddy-1 Stopping 
+ Container proxy-12983653-930a-4a83-9e77-b3217ba6c366-caddy-1 Stopped 
+ Container proxy-12983653-930a-4a83-9e77-b3217ba6c366-caddy-1 Removing 
+ Container proxy-12983653-930a-4a83-9e77-b3217ba6c366-caddy-1 Removed 
+ Container proxy-12983653-930a-4a83-9e77-b3217ba6c366-site-1 Stopping 
+ Container proxy-12983653-930a-4a83-9e77-b3217ba6c366-site-1 Stopped 
+ Container proxy-12983653-930a-4a83-9e77-b3217ba6c366-site-1 Removing 
+ Container proxy-12983653-930a-4a83-9e77-b3217ba6c366-site-1 Removed 
+ Network proxy-12983653-930a-4a83-9e77-b3217ba6c366_default Removing 
+ Volume proxy-12983653-930a-4a83-9e77-b3217ba6c366_caddy Removing 
+ Volume proxy-12983653-930a-4a83-9e77-b3217ba6c366_enquiries Removing 
+ Volume proxy-12983653-930a-4a83-9e77-b3217ba6c366_caddy Removed 
+ Volume proxy-12983653-930a-4a83-9e77-b3217ba6c366_enquiries Removed 
+ Network proxy-12983653-930a-4a83-9e77-b3217ba6c366_default Removed 
+✔ Caddy gives two real clients independent limits and ignores invented forwarding headers (92986.269709ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 1
@@ -76,5 +75,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 29208.422334
-exit 0
+ℹ duration_ms 93107.678041

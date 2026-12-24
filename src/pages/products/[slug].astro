@@ -1,6 +1,7 @@
 ---
 import type { InferGetStaticPropsType } from 'astro';
 import Button from '../../components/Button.astro';
+import DemoSection from '../../components/DemoSection.astro';
 import EnquirySection from '../../components/EnquirySection.astro';
 import FactsPanel from '../../components/FactsPanel.astro';
 import PageHeader from '../../components/PageHeader.astro';
@@ -10,8 +11,10 @@ import { getCopy, localPath } from '../../i18n/index.ts';
 import { defaultLocale as locale } from '../../i18n/locales.ts';
 import Base from '../../layouts/Base.astro';
 import { getOffersOf, getProofs } from '../../lib/content.ts';
+import { demoId } from '../../lib/demos.ts';
 import { formatDate } from '../../lib/format.ts';
-import { canBuy, offerPath, toneOf } from '../../lib/rules.ts';
+import { canBuy, offerPath } from '../../lib/rules.ts';
+import { known } from '../../lib/slots.ts';
 import { breadcrumbs } from '../../lib/structured-data.ts';
 import { site } from '../../site.ts';
 
@@ -24,11 +27,10 @@ const { pages } = getCopy(locale);
 const t = pages.product;
 const proofs = await getProofs(offer.slug);
 const onSale = canBuy(offer);
-const tone = toneOf[offer.type];
 const facts = [
   { label: t.facts.version, value: offer.version },
   { label: t.facts.hosting, value: offer.hosting },
-  { label: t.facts.price, value: offer.priceFrom ?? pages.priceMissing },
+  { label: t.facts.price, value: offer.priceFrom },
   { label: t.facts.interfaces, value: offer.interfaces },
   { label: t.facts.securityContact, value: site.securityEmail },
   { label: t.facts.reviewed, value: `${formatDate(offer.reviewedOn, locale)}, ${offer.reviewedBy}` },
@@ -42,18 +44,17 @@ const structuredData = Astro.site && [
 ];
 ---
 
-<Base title={offer.name} description={offer.summary} locale={locale} tone={tone} structuredData={structuredData ?? []}>
+<Base title={offer.name} description={offer.summary} locale={locale} social="product" structuredData={structuredData ?? []}>
   <PageHeader
     title={offer.name}
     kind={t.kind[offer.readiness]}
     lead={offer.summary}
     parent={{ name: pages.products.title, path: '/products' }}
+    photo={offer.photo}
     locale={locale}
-    tone={tone}
   >
     <Button href="#contact">{onSale ? t.demo : t.ask}</Button>
-    {offer.sample && <Button class="quiet" href={localPath(locale, offer.sample)}>{t.sample}</Button>}
-    <FactsPanel slot="aside" heading={t.facts.heading} facts={facts} />
+    {offer.demo && <Button class="quiet" href={`#${demoId[offer.demo]}`}>{t.openDemo[offer.demo]}</Button>}
   </PageHeader>
 
   <div class:list={['section wrap tone-white columns', { three: proofs.length > 0 }]}>
@@ -84,6 +85,12 @@ const structuredData = Astro.site && [
       )
     }
   </div>
+
+  {offer.demo && <DemoSection demo={offer.demo} heading={t.demoTitle[offer.demo]} text={t.demoText[offer.demo]} tone="haze" locale={locale} />}
+
+  {facts.some(({ value }) => known(value)) && (
+    <div class="section wrap tone-white"><FactsPanel heading={t.facts.heading} facts={facts} /></div>
+  )}
 
   <RuleDates offer={offer.slug} locale={locale} />
 

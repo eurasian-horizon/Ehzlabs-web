@@ -1,18 +1,25 @@
-@import '@fontsource-variable/geologica/wght.css';
+@import '@fontsource-variable/sofia-sans/wght.css';
+@import '@fontsource-variable/sofia-sans-semi-condensed/wght.css';
 @import './tokens.css';
 
-/* Arial, resized to Geologica's width so the page does not jump when the font arrives. */
+/* Arial, resized to each font's width so the page does not jump when the fonts arrive. */
 @font-face {
-  font-family: 'Geologica fallback';
+  font-family: 'Sofia Sans fallback';
   src: local('Arial');
-  font-weight: 100 499;
-  size-adjust: 107.6%;
+  font-weight: 100 599;
+  size-adjust: 97%;
 }
 @font-face {
-  font-family: 'Geologica fallback';
+  font-family: 'Sofia Sans fallback';
   src: local('Arial Bold');
-  font-weight: 500 900;
-  size-adjust: 103%;
+  font-weight: 600 900;
+  size-adjust: 90.6%;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed fallback';
+  src: local('Arial Bold');
+  font-weight: 100 900;
+  size-adjust: 86.7%;
 }
 
 *,
@@ -24,8 +31,8 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  /* Keeps a focused field and its ring clear of the window edge. */
-  scroll-padding-block: 1.5rem;
+  /* Keeps a focused field and its ring clear of the window edges, tall text boxes included. */
+  scroll-padding-block: 1.5rem min(12rem, 25vh);
 }
 
 body {
@@ -58,23 +65,30 @@ ol {
 h1,
 h2,
 h3 {
+  font-family: var(--font-head);
   font-weight: var(--weight-display);
   letter-spacing: var(--tracking-display);
-  line-height: 1.04;
+  line-height: 1.1;
+  text-wrap: balance;
 }
 
 h2 {
   font-size: var(--size-h2);
 }
 
+h3 {
+  font-size: var(--size-h3);
+  line-height: 1.2;
+}
+
 p {
-  max-width: 34rem;
+  max-width: 38rem;
 }
 
 a {
   color: inherit;
   text-underline-offset: 0.2em;
-  text-decoration-thickness: 1.5px;
+  text-decoration-thickness: 1px;
 }
 
 /* A surface sets its colours once. Parts inside read them, so a button or a
@@ -115,7 +129,7 @@ body,
   --surface: var(--far);
 }
 
-/* Page margins. Backgrounds run full width; content stops at 1248px. */
+/* Page margins. Backgrounds run full width; content stops at 1280px. */
 .wrap {
   padding-inline: max(var(--margin), (100% - var(--page)) / 2);
 }
@@ -147,8 +161,7 @@ body,
 .columns h2,
 .prose h2 {
   margin-bottom: 1rem;
-  font-size: clamp(1.375rem, 1.25rem + 0.55vw, 1.75rem);
-  letter-spacing: -0.02em;
+  font-size: var(--size-h3);
   line-height: 1.2;
 }
 @media (min-width: 60em) {
@@ -175,4 +188,16 @@ body,
 .prose p + p,
 .prose p + ul {
   margin-top: 0.9rem;
+}
+
+/* A photograph that fills its box. */
+.photo {
+  display: block;
+  overflow: hidden;
+}
+.photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
