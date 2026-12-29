@@ -1,4 +1,4 @@
-import vercel from '@astrojs/vercel/serverless';
+import vercel from '@astrojs/vercel';
 import { defineConfig } from 'astro/config';
 import { defaultLocale, locales } from './src/i18n/locales.ts';
 import { liveOffers } from './src/integrations/live-offers.ts';
